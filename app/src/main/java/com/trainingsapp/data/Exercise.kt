@@ -50,7 +50,7 @@ data class WorkoutSession(
     val sets: List<WorkoutSet> = emptyList(),
     val notes: String = ""
 ) {
-    val totalSets: Int get() = sets.size
+    val totalSets: Int by lazy { sets.size }
     val totalWeight: Float by lazy { sets.sumOf { it.weight * it.reps }.toFloat() }
     val totalReps: Int by lazy { sets.sumOf { it.reps } }
     val durationMinutes: Int by lazy {

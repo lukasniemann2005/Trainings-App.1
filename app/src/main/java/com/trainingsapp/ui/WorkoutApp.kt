@@ -1014,6 +1014,17 @@ fun ExerciseDetailDialog(
                         )
                     }
                 }
+                
+                // Description
+                if (exercise.description.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        exercise.description,
+                        fontSize = 13.sp,
+                        color = DarkOnSurfaceVariant,
+                        lineHeight = 18.sp
+                    )
+                }
                 Spacer(modifier = Modifier.height(16.dp))
                 HorizontalDivider(color = Color(0xFF2A2A4A))
                 Spacer(modifier = Modifier.height(16.dp))

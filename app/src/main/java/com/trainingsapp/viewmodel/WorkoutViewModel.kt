@@ -45,17 +45,18 @@ class WorkoutViewModel : ViewModel() {
     
     fun addExerciseToSession(exercise: Exercise) {
         val newSet = createNewSet(exercise.id)
-        updateSession { it.copy(sets = it.sets + newSet) }
+        updateSession({ it.copy(sets = it.sets + newSet) }, recalculateCaches = true)
         showAddExerciseDialog = false
     }
     
     fun addSet(exerciseId: String) {
         val newSet = createNewSet(exerciseId)
-        updateSession { it.copy(sets = it.sets + newSet) }
+        updateSession({ it.copy(sets = it.sets + newSet) }, recalculateCaches = true)
     }
     
     fun updateSet(setId: String, weight: Float, reps: Int, rpe: Int) {
-        updateSession { session ->
+        // Wert-Update: Keine Cache-Neuberechnung nötig (Structur unverändert)
+        updateSession({ session ->
             session.copy(
                 sets = session.sets.map { set ->
                     if (set.id == setId) {
@@ -64,22 +65,24 @@ class WorkoutViewModel : ViewModel() {
                     } else set
                 }
             )
-        }
+        }, recalculateCaches = false)
     }
     
     fun removeSet(setId: String) {
-        updateSession { it.copy(sets = it.sets.filter { set -> set.id != setId }) }
+        updateSession({ it.copy(sets = it.sets.filter { set -> set.id != setId }) }, recalculateCaches = true)
     }
     
-    // === TIMER: Startet Coroutine im ViewModel ===
+    // === TIMER: Lokaler Counter in Coroutine ===
     fun startRestTimer(seconds: Int) {
         restTimerJob?.cancel()
         restTimerSeconds = seconds
         showRestTimer = true
         restTimerJob = viewModelScope.launch {
-            while (isActive && restTimerSeconds > 0) {
+            var remaining = seconds
+            while (isActive && remaining > 0) {
                 delay(1000)
-                restTimerSeconds--
+                remaining--
+                restTimerSeconds = remaining
             }
             showRestTimer = false
             restTimerSeconds = 0
@@ -128,21 +131,26 @@ class WorkoutViewModel : ViewModel() {
     
     // === PRIVATE HELPERS ===
     
+    // FIX: Liest historyIndex direkt statt veralteten Cache
     private fun createNewSet(exerciseId: String): WorkoutSet {
         val setCount = currentSession.sets.count { it.exerciseId == exerciseId }
+        val lastWeight = historyIndex[exerciseId]?.firstOrNull()?.weight ?: 0f
         return WorkoutSet(
             exerciseId = exerciseId,
             setNumber = setCount + 1,
-            weight = getLastWeight(exerciseId),
+            weight = lastWeight,
             reps = WorkoutDefaults.DEFAULT_REPS,
             rpe = WorkoutDefaults.DEFAULT_RPE,
             restSeconds = WorkoutDefaults.DEFAULT_REST_SECONDS
         )
     }
     
-    private fun updateSession(update: (WorkoutSession) -> WorkoutSession) {
+    // FIX: recalculateCaches Parameter für Performance
+    private fun updateSession(update: (WorkoutSession) -> WorkoutSession, recalculateCaches: Boolean = true) {
         currentSession = update(currentSession)
-        updateCaches()
+        if (recalculateCaches) {
+            updateCaches()
+        }
     }
     
     private fun updateCaches() {
@@ -156,10 +164,9 @@ class WorkoutViewModel : ViewModel() {
             .eachCount()
         
         val sessionExerciseIds = currentSession.sets.map { it.exerciseId }.toSet()
-        cachedLastWeights = cachedLastWeights.filterKeys { it in sessionExerciseIds } +
-            sessionExerciseIds.associateWith { exerciseId ->
-                getExerciseHistory(exerciseId).firstOrNull()?.weight ?: 0f
-            }
+        cachedLastWeights = sessionExerciseIds.associateWith { exerciseId ->
+            historyIndex[exerciseId]?.firstOrNull()?.weight ?: 0f
+        }
     }
     
     private fun updateHistoryIndex() {
