@@ -15,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -808,8 +807,10 @@ fun AddExerciseDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 
                 // Übungen-Liste
-                val filteredExercises = ExerciseLibrary.exercises.filter { exercise ->
-                    selectedMuscleGroup == null || exercise.muscleGroup == selectedMuscleGroup
+                val filteredExercises = remember(selectedMuscleGroup) {
+                    ExerciseLibrary.exercises.filter { exercise ->
+                        selectedMuscleGroup == null || exercise.muscleGroup == selectedMuscleGroup
+                    }
                 }
                 
                 LazyColumn(

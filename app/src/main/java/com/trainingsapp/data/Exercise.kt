@@ -3,6 +3,15 @@ package com.trainingsapp.data
 import androidx.compose.ui.graphics.Color
 import com.trainingsapp.ui.theme.*
 
+// === DEFAULT CONSTANTS ===
+object WorkoutDefaults {
+    const val DEFAULT_REPS = 10
+    const val DEFAULT_RPE = 7
+    const val DEFAULT_REST_SECONDS = 90
+    const val MILLIS_PER_MINUTE = 60000L
+    const val EPEY_REP_DIVISOR = 30f
+}
+
 enum class MuscleGroup(val displayName: String, val color: Color) {
     BRUST("Brust", MuscleBrust),
     RUECKEN("Rücken", MuscleRuecken),
@@ -26,8 +35,8 @@ data class WorkoutSet(
     val setNumber: Int,
     val weight: Float,
     val reps: Int,
-    val rpe: Int = 7,
-    val restSeconds: Int = 90,
+    val rpe: Int = WorkoutDefaults.DEFAULT_RPE,
+    val restSeconds: Int = WorkoutDefaults.DEFAULT_REST_SECONDS,
     val isPersonalRecord: Boolean = false,
     val timestamp: Long = System.currentTimeMillis()
 )
@@ -39,13 +48,15 @@ data class WorkoutSession(
     val notes: String = ""
 ) {
     val totalSets: Int get() = sets.size
-    val totalWeight: Float get() = sets.sumOf { it.weight * it.reps }.toFloat()
-    val totalReps: Int get() = sets.sumOf { it.reps }
-    val durationMinutes: Int get() {
-        if (sets.isEmpty()) return 0
-        val firstSet = sets.minByOrNull { it.timestamp } ?: return 0
-        val lastSet = sets.maxByOrNull { it.timestamp } ?: return 0
-        return ((lastSet.timestamp - firstSet.timestamp) / 60000).toInt()
+    
+    // Cached Berechnungen für Performance
+    val totalWeight: Float by lazy { sets.sumOf { it.weight * it.reps }.toFloat() }
+    val totalReps: Int by lazy { sets.sumOf { it.reps } }
+    val durationMinutes: Int by lazy {
+        if (sets.isEmpty()) return@lazy 0
+        val firstSet = sets.minByOrNull { it.timestamp } ?: return@lazy 0
+        val lastSet = sets.maxByOrNull { it.timestamp } ?: return@lazy 0
+        ((lastSet.timestamp - firstSet.timestamp) / WorkoutDefaults.MILLIS_PER_MINUTE).toInt()
     }
 }
 
