@@ -748,14 +748,14 @@ fun SetRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             // Satz Nummer Badge mit Satz-Typ Farbe
             Surface(
                 color = set.setType.color.copy(alpha = 0.2f),
                 shape = CircleShape,
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(32.dp)
                     .clickable { showSetTypeMenu = true }
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -763,7 +763,7 @@ fun SetRow(
                         set.setNumber.toString(),
                         color = set.setType.color,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -811,10 +811,10 @@ fun SetRow(
                         }
                     }
                 },
-                placeholder = { Text("kg", fontSize = 11.sp) },
-                modifier = Modifier.width(80.dp),
+                placeholder = { Text("kg", fontSize = 10.sp) },
+                modifier = Modifier.weight(1f),
                 singleLine = true,
-                textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
+                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = OrangePrimary,
                     unfocusedBorderColor = Color(0xFF3A3A5A),
@@ -822,7 +822,7 @@ fun SetRow(
                     unfocusedTextColor = DarkOnSurface,
                     cursorColor = OrangePrimary
                 ),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(14.dp)
             )
             
             // Wiederholungen Input
@@ -836,10 +836,10 @@ fun SetRow(
                         }
                     }
                 },
-                placeholder = { Text("Wdh", fontSize = 11.sp) },
-                modifier = Modifier.width(70.dp),
+                placeholder = { Text("Wdh", fontSize = 10.sp) },
+                modifier = Modifier.weight(1f),
                 singleLine = true,
-                textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
+                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = VioletPrimary,
                     unfocusedBorderColor = Color(0xFF3A3A5A),
@@ -847,66 +847,63 @@ fun SetRow(
                     unfocusedTextColor = DarkOnSurface,
                     cursorColor = VioletPrimary
                 ),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(14.dp)
             )
             
-            // PR Badge
+            // PR Badge (kompakt als Overlay)
             if (set.isPersonalRecord) {
                 Icon(
                     Icons.Default.Star,
                     contentDescription = "Personal Record",
                     tint = PRGold,
-                    modifier = Modifier.size(20.dp)
-                )
-            } else {
-                Spacer(modifier = Modifier.width(20.dp))
-            }
-            
-            // Notiz Button
-            IconButton(
-                onClick = { showNoteField = !showNoteField },
-                modifier = Modifier
-                    .size(36.dp)
-                    .minimumInteractiveComponentSize()
-            ) {
-                Icon(
-                    Icons.Default.Note,
-                    contentDescription = "Notiz",
-                    tint = if (showNoteField || set.note.isNotEmpty()) OrangePrimary else DarkOnSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
             
-            // Rest Timer Button
-            IconButton(
-                onClick = onRestTimer,
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(VioletPrimary.copy(alpha = 0.15f), CircleShape)
-                    .minimumInteractiveComponentSize()
-            ) {
-                Icon(
-                    Icons.Default.Timer,
-                    contentDescription = "Rest Timer",
-                    tint = VioletLight,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            
-            // Delete Button
-            IconButton(
-                onClick = onRemove,
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(ErrorRed.copy(alpha = 0.15f), CircleShape)
-                    .minimumInteractiveComponentSize()
-            ) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = "Löschen",
-                    tint = ErrorRed,
-                    modifier = Modifier.size(18.dp)
-                )
+            // Action Buttons (kompakt)
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Notiz Button
+                IconButton(
+                    onClick = { showNoteField = !showNoteField },
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Note,
+                        contentDescription = "Notiz",
+                        tint = if (showNoteField || set.note.isNotEmpty()) OrangePrimary else DarkOnSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                
+                // Rest Timer Button
+                IconButton(
+                    onClick = onRestTimer,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(VioletPrimary.copy(alpha = 0.15f), CircleShape)
+                ) {
+                    Icon(
+                        Icons.Default.Timer,
+                        contentDescription = "Rest Timer",
+                        tint = VioletLight,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                
+                // Delete Button
+                IconButton(
+                    onClick = onRemove,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(ErrorRed.copy(alpha = 0.15f), CircleShape)
+                ) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = "Löschen",
+                        tint = ErrorRed,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
         }
         
