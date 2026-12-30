@@ -131,6 +131,7 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
     detailExercise?.let { exercise ->
         ExerciseDetailDialog(
             exercise = exercise,
+            progressData = viewModel.getProgressData(exercise.id),
             onDismiss = { detailExercise = null },
             onAddToWorkout = {
                 viewModel.addExerciseToSession(exercise)
@@ -370,8 +371,8 @@ fun StatItem(icon: androidx.compose.ui.graphics.vector.ImageVector, value: Strin
         Text(
             value,
             fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            color = DarkOnSurface
+            fontSize = 22.sp,
+            color = color
         )
         Text(
             label,
@@ -726,6 +727,7 @@ fun SetRow(
     var showSetTypeMenu by remember { mutableStateOf(false) }
     var showNoteField by remember { mutableStateOf(set.note.isNotEmpty()) }
     var note by remember(set.id) { mutableStateOf(set.note) }
+    val haptic = LocalContext.current
     
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -786,7 +788,11 @@ fun SetRow(
                     if (newValue.all { it.isDigit() || it == '.' }) {
                         weight = newValue
                         newValue.toFloatOrNull()?.let { w ->
+                            val newPR = w > set.weight && set.weight > 0
                             onUpdate(w, reps.toIntOrNull() ?: 10, set.rpe)
+                            if (newPR) {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            }
                         }
                     }
                 },
@@ -844,7 +850,9 @@ fun SetRow(
             // Notiz Button
             IconButton(
                 onClick = { showNoteField = !showNoteField },
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier
+                    .size(36.dp)
+                    .minimumInteractiveComponentSize()
             ) {
                 Icon(
                     Icons.Default.Note,
@@ -860,6 +868,7 @@ fun SetRow(
                 modifier = Modifier
                     .size(36.dp)
                     .background(VioletPrimary.copy(alpha = 0.15f), CircleShape)
+                    .minimumInteractiveComponentSize()
             ) {
                 Icon(
                     Icons.Default.Timer,
@@ -875,6 +884,7 @@ fun SetRow(
                 modifier = Modifier
                     .size(36.dp)
                     .background(ErrorRed.copy(alpha = 0.15f), CircleShape)
+                    .minimumInteractiveComponentSize()
             ) {
                 Icon(
                     Icons.Default.Close,
@@ -1125,6 +1135,15 @@ fun RestTimerOverlay(
     seconds: Int,
     onClose: () -> Unit
 ) {
+    val haptic = LocalContext.current
+    
+    // Haptic Feedback wenn Timer endet
+    LaunchedEffect(seconds) {
+        if (seconds == 0) {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        }
+    }
+    
     val progress by animateFloatAsState(
         targetValue = if (seconds > 0) {
             seconds.toFloat() / WorkoutDefaults.DEFAULT_REST_SECONDS.toFloat()
@@ -1192,6 +1211,7 @@ fun RestTimerOverlay(
 @Composable
 fun ExerciseDetailDialog(
     exercise: Exercise,
+    progressData: List<Pair<Long, Float>> = emptyList(),
     onDismiss: () -> Unit,
     onAddToWorkout: () -> Unit,
     onBack: () -> Unit
@@ -1285,6 +1305,23 @@ fun ExerciseDetailDialog(
                                 exercise.secondaryMuscles.forEach { muscle ->
                                     MuscleTag(muscle, VioletPrimary)
                                 }
+                            }
+                        }
+                    }
+                    
+                    // Progress Chart
+                    if (progressData.isNotEmpty()) {
+                        item {
+                            DetailSection(
+                                title = "Progress",
+                                icon = Icons.Default.ShowChart,
+                                color = VioletPrimary
+                            ) {
+                                ProgressChart(
+                                    data = progressData,
+                                    color = exercise.muscleGroup.color,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             }
                         }
                     }
@@ -2326,5 +2363,102 @@ fun CreateCustomExerciseDialog(
                 }
             }
         }
+    }
+}
+
+// === PROGRESS CHART ===
+@Composable
+fun ProgressChart(
+    data: List<Pair<Long, Float>>,
+    color: Color,
+    modifier: Modifier = Modifier,
+    height: androidx.compose.ui.unit.Dp = 120.dp
+) {
+    if (data.size < 2) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(height),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "Nicht genug Daten für Chart",
+                fontSize = 12.sp,
+                color = DarkOnSurfaceVariant
+            )
+        }
+        return
+    }
+    
+    val minWeight = data.minOf { it.second }
+    val maxWeight = data.maxOf { it.second }
+    val weightRange = if (maxWeight > minWeight) maxWeight - minWeight else 1f
+    
+    Canvas(modifier = modifier.fillMaxWidth().height(height)) {
+        val padding = 16.dp.toPx()
+        val chartWidth = size.width - 2 * padding
+        val chartHeight = size.height - 2 * padding
+        
+        // Grid Lines
+        for (i in 0..3) {
+            val y = padding + chartHeight * i / 3
+            drawLine(
+                color = Color.Gray.copy(alpha = 0.2f),
+                start = androidx.compose.ui.geometry.Offset(padding, y),
+                end = androidx.compose.ui.geometry.Offset(size.width - padding, y),
+                strokeWidth = 1.dp.toPx()
+            )
+        }
+        
+        // Data Points
+        val points = data.map { (timestamp, weight) ->
+            val x = padding + chartWidth * (timestamp - data.first().first).toFloat() / (data.last().first() - data.first().first()).toFloat()
+            val y = padding + chartHeight * (1f - (weight - minWeight) / weightRange)
+            androidx.compose.ui.geometry.Offset(x, y)
+        }
+        
+        // Line
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = color,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+        
+        // Data Points (Dots)
+        points.forEach { point ->
+            drawCircle(
+                color = color,
+                radius = 5.dp.toPx(),
+                center = point
+            )
+            drawCircle(
+                color = DarkSurface,
+                radius = 2.dp.toPx(),
+                center = point
+            )
+        }
+        
+        // Min/Max Labels
+        val paint = android.graphics.Paint().apply {
+            color = android.graphics.Color.GRAY
+            textSize = 22f
+            textAlign = android.graphics.Paint.Align.LEFT
+        }
+        drawContext.canvas.nativeCanvas.drawText(
+            "${"%.0f".format(maxWeight)} kg",
+            padding,
+            padding + 20f,
+            paint
+        )
+        drawContext.canvas.nativeCanvas.drawText(
+            "${"%.0f".format(minWeight)} kg",
+            padding,
+            size.height - padding,
+            paint
+        )
     }
 }
