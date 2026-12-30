@@ -2074,12 +2074,14 @@ fun BodyCanvas(
         val kneeY = h * 0.76f
         val ankleY = h * 0.94f
         
-        val shoulderW = w * 0.38f   // Breitere Schultern
-        val chestW = w * 0.26f      // Brustbreite
-        val waistW = w * 0.18f      // Schmale Taille
-        val hipW = w * 0.22f        // Hüfte
+        val shoulderW = w * 0.38f
+        val chestW = w * 0.26f
+        val waistW = w * 0.18f
+        val hipW = w * 0.22f
         
         val bodyColor = Color(0xFF2A2A4A)
+        val outlineColor = Color.White.copy(alpha = 0.5f)
+        val outlineWidth = 1.5.dp.toPx()
         val highlightAlpha = 0.75f
         
         val paint = android.graphics.Paint().apply {
@@ -2093,169 +2095,105 @@ fun BodyCanvas(
             drawContext.canvas.nativeCanvas.drawText(text, x, y, paint)
         }
         
-        // === KÖRPER-SILHOUETTE (glatte Kurven) ===
-        // Kopf (elliptisch für natürlicheres Aussehen)
-        drawOval(
-            bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx - headR, headCY - headR * 1.1f),
-            size = androidx.compose.ui.geometry.Size(headR * 2, headR * 2.2f)
-        )
+        // === KÖRPER-SILHOUETTE MIT OUTLINE ===
+        // Kopf
+        val headTopLeft = androidx.compose.ui.geometry.Offset(cx - headR, headCY - headR * 1.1f)
+        val headSize = androidx.compose.ui.geometry.Size(headR * 2, headR * 2.2f)
+        drawOval(bodyColor, topLeft = headTopLeft, size = headSize)
+        drawOval(outlineColor, topLeft = headTopLeft, size = headSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+        
         // Hals
-        drawRoundRect(
-            bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx - w * 0.025f, neckY),
-            size = androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.05f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.02f)
-        )
-        // Torso mit anatomischen Kurven (Schultern → Brust → Taille → Hüfte)
+        val neckTopLeft = androidx.compose.ui.geometry.Offset(cx - w * 0.025f, neckY)
+        val neckSize = androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.05f)
+        val neckRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.02f)
+        drawRoundRect(bodyColor, topLeft = neckTopLeft, size = neckSize, cornerRadius = neckRadius)
+        drawRoundRect(outlineColor, topLeft = neckTopLeft, size = neckSize, cornerRadius = neckRadius, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+        
+        // Torso
         val torso = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - shoulderW / 2, shoulderY)
-            // Linke Schulter zum Brust
-            cubicTo(
-                cx - shoulderW * 0.45f, shoulderY + h * 0.02f,
-                cx - chestW / 2, chestY - h * 0.03f,
-                cx - chestW / 2, chestY
-            )
-            // Brust zur Taille (Einzug)
-            cubicTo(
-                cx - chestW / 2, chestY + h * 0.06f,
-                cx - waistW / 2, waistY - h * 0.04f,
-                cx - waistW / 2, waistY
-            )
-            // Taille zur Hüfte (Ausweitung)
-            cubicTo(
-                cx - waistW / 2, waistY + h * 0.04f,
-                cx - hipW / 2, hipY - h * 0.03f,
-                cx - hipW / 2, hipY
-            )
+            cubicTo(cx - shoulderW * 0.45f, shoulderY + h * 0.02f, cx - chestW / 2, chestY - h * 0.03f, cx - chestW / 2, chestY)
+            cubicTo(cx - chestW / 2, chestY + h * 0.06f, cx - waistW / 2, waistY - h * 0.04f, cx - waistW / 2, waistY)
+            cubicTo(cx - waistW / 2, waistY + h * 0.04f, cx - hipW / 2, hipY - h * 0.03f, cx - hipW / 2, hipY)
             lineTo(cx + hipW / 2, hipY)
-            // Hüfte zur Taille (rechte Seite)
-            cubicTo(
-                cx + hipW / 2, hipY - h * 0.03f,
-                cx + waistW / 2, waistY + h * 0.04f,
-                cx + waistW / 2, waistY
-            )
-            // Taille zur Brust
-            cubicTo(
-                cx + waistW / 2, waistY - h * 0.04f,
-                cx + chestW / 2, chestY + h * 0.06f,
-                cx + chestW / 2, chestY
-            )
-            // Brust zur rechten Schulter
-            cubicTo(
-                cx + chestW / 2, chestY - h * 0.03f,
-                cx + shoulderW * 0.45f, shoulderY + h * 0.02f,
-                cx + shoulderW / 2, shoulderY
-            )
+            cubicTo(cx + hipW / 2, hipY - h * 0.03f, cx + waistW / 2, waistY + h * 0.04f, cx + waistW / 2, waistY)
+            cubicTo(cx + waistW / 2, waistY - h * 0.04f, cx + chestW / 2, chestY + h * 0.06f, cx + chestW / 2, chestY)
+            cubicTo(cx + chestW / 2, chestY - h * 0.03f, cx + shoulderW * 0.45f, shoulderY + h * 0.02f, cx + shoulderW / 2, shoulderY)
             close()
         }
         drawPath(torso, bodyColor)
+        drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
         
-        // Arme (mit muskulösen Kurven)
+        // Arme
         val armW = w * 0.055f
         val armLen = h * 0.34f
         val armTopY = shoulderY + h * 0.01f
         
-        // Linker Arm (mit Bizeps-Bauch)
         val leftArm = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - shoulderW / 2 + armW * 0.2f, armTopY)
-            cubicTo(
-                cx - shoulderW / 2 - armW * 0.3f, armTopY + armLen * 0.2f,
-                cx - shoulderW / 2 - armW * 0.4f, armTopY + armLen * 0.5f,
-                cx - shoulderW / 2 - armW * 0.2f, armTopY + armLen
-            )
+            cubicTo(cx - shoulderW / 2 - armW * 0.3f, armTopY + armLen * 0.2f, cx - shoulderW / 2 - armW * 0.4f, armTopY + armLen * 0.5f, cx - shoulderW / 2 - armW * 0.2f, armTopY + armLen)
             lineTo(cx - shoulderW / 2 + armW * 0.5f, armTopY + armLen)
-            cubicTo(
-                cx - shoulderW / 2 + armW * 0.3f, armTopY + armLen * 0.5f,
-                cx - shoulderW / 2 + armW * 0.4f, armTopY + armLen * 0.2f,
-                cx - shoulderW / 2 + armW * 0.2f, armTopY
-            )
+            cubicTo(cx - shoulderW / 2 + armW * 0.3f, armTopY + armLen * 0.5f, cx - shoulderW / 2 + armW * 0.4f, armTopY + armLen * 0.2f, cx - shoulderW / 2 + armW * 0.2f, armTopY)
             close()
         }
         drawPath(leftArm, bodyColor)
+        drawPath(leftArm, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
         
-        // Rechter Arm
         val rightArm = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx + shoulderW / 2 - armW * 0.2f, armTopY)
-            cubicTo(
-                cx + shoulderW / 2 + armW * 0.3f, armTopY + armLen * 0.2f,
-                cx + shoulderW / 2 + armW * 0.4f, armTopY + armLen * 0.5f,
-                cx + shoulderW / 2 + armW * 0.2f, armTopY + armLen
-            )
+            cubicTo(cx + shoulderW / 2 + armW * 0.3f, armTopY + armLen * 0.2f, cx + shoulderW / 2 + armW * 0.4f, armTopY + armLen * 0.5f, cx + shoulderW / 2 + armW * 0.2f, armTopY + armLen)
             lineTo(cx + shoulderW / 2 - armW * 0.5f, armTopY + armLen)
-            cubicTo(
-                cx + shoulderW / 2 - armW * 0.3f, armTopY + armLen * 0.5f,
-                cx + shoulderW / 2 - armW * 0.4f, armTopY + armLen * 0.2f,
-                cx + shoulderW / 2 - armW * 0.2f, armTopY
-            )
+            cubicTo(cx + shoulderW / 2 - armW * 0.3f, armTopY + armLen * 0.5f, cx + shoulderW / 2 - armW * 0.4f, armTopY + armLen * 0.2f, cx + shoulderW / 2 - armW * 0.2f, armTopY)
             close()
         }
         drawPath(rightArm, bodyColor)
+        drawPath(rightArm, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
         
-        // Beine (mit Quadrizeps-Bauch)
+        // Beine
         val legW = hipW * 0.42f
         val legTopY = hipY
         val legLen = ankleY - hipY
         
-        // Linkes Bein
         val leftLeg = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - hipW * 0.45f, legTopY)
-            cubicTo(
-                cx - hipW * 0.5f, legTopY + legLen * 0.3f,
-                cx - hipW * 0.4f, kneeY,
-                cx - hipW * 0.35f, ankleY
-            )
+            cubicTo(cx - hipW * 0.5f, legTopY + legLen * 0.3f, cx - hipW * 0.4f, kneeY, cx - hipW * 0.35f, ankleY)
             lineTo(cx - hipW * 0.05f, ankleY)
-            cubicTo(
-                cx - hipW * 0.1f, kneeY,
-                cx - hipW * 0.15f, legTopY + legLen * 0.3f,
-                cx - hipW * 0.1f, legTopY
-            )
+            cubicTo(cx - hipW * 0.1f, kneeY, cx - hipW * 0.15f, legTopY + legLen * 0.3f, cx - hipW * 0.1f, legTopY)
             close()
         }
         drawPath(leftLeg, bodyColor)
+        drawPath(leftLeg, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
         
-        // Rechtes Bein
         val rightLeg = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx + hipW * 0.45f, legTopY)
-            cubicTo(
-                cx + hipW * 0.5f, legTopY + legLen * 0.3f,
-                cx + hipW * 0.4f, kneeY,
-                cx + hipW * 0.35f, ankleY
-            )
+            cubicTo(cx + hipW * 0.5f, legTopY + legLen * 0.3f, cx + hipW * 0.4f, kneeY, cx + hipW * 0.35f, ankleY)
             lineTo(cx + hipW * 0.05f, ankleY)
-            cubicTo(
-                cx + hipW * 0.1f, kneeY,
-                cx + hipW * 0.15f, legTopY + legLen * 0.3f,
-                cx + hipW * 0.1f, legTopY
-            )
+            cubicTo(cx + hipW * 0.1f, kneeY, cx + hipW * 0.15f, legTopY + legLen * 0.3f, cx + hipW * 0.1f, legTopY)
             close()
         }
         drawPath(rightLeg, bodyColor)
+        drawPath(rightLeg, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
         
-        // === MUSKEL-HIGHLIGHTS (anatomisch geformt) ===
+        // === MUSKEL-HIGHLIGHTS MIT OUTLINE ===
         
-        // BRUST — zwei pec-muskel Formen (elliptisch, nach innen geneigt)
+        // BRUST
         val brust = muscleStats[MuscleGroup.BRUST] ?: 0
         if (brust > 0) {
             val pecColor = MuscleBrust.copy(alpha = highlightAlpha)
             val pecW = chestW * 0.48f
             val pecH = h * 0.08f
             val pecY = chestY - pecH * 0.3f
-            // Linker Pec
-            drawOval(pecColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - pecW - w * 0.008f, pecY),
-                size = androidx.compose.ui.geometry.Size(pecW, pecH)
-            )
-            // Rechter Pec
-            drawOval(pecColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + w * 0.008f, pecY),
-                size = androidx.compose.ui.geometry.Size(pecW, pecH)
-            )
+            val leftPecTopLeft = androidx.compose.ui.geometry.Offset(cx - pecW - w * 0.008f, pecY)
+            val rightPecTopLeft = androidx.compose.ui.geometry.Offset(cx + w * 0.008f, pecY)
+            val pecSize = androidx.compose.ui.geometry.Size(pecW, pecH)
+            drawOval(pecColor, topLeft = leftPecTopLeft, size = pecSize)
+            drawOval(outlineColor, topLeft = leftPecTopLeft, size = pecSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+            drawOval(pecColor, topLeft = rightPecTopLeft, size = pecSize)
+            drawOval(outlineColor, topLeft = rightPecTopLeft, size = pecSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
             drawCount(brust.toString(), cx, chestY + pecH * 0.4f)
         }
         
-        // BAUCH — Six-Pack (6 runde Rechtecke in 2 Spalten × 3 Reihen)
+        // BAUCH
         val bauch = muscleStats[MuscleGroup.BAUCH] ?: 0
         if (bauch > 0) {
             val absColor = MuscleBauch.copy(alpha = highlightAlpha)
@@ -2268,92 +2206,91 @@ fun BodyCanvas(
                 for (col in 0..1) {
                     val x = cx - absW - gapX / 2 + col * (absW + gapX)
                     val y = startY + row * (absH + gapY)
-                    drawRoundRect(
-                        absColor,
-                        topLeft = androidx.compose.ui.geometry.Offset(x, y),
-                        size = androidx.compose.ui.geometry.Size(absW, absH),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(absH * 0.3f)
-                    )
+                    val absTopLeft = androidx.compose.ui.geometry.Offset(x, y)
+                    val absSize = androidx.compose.ui.geometry.Size(absW, absH)
+                    val absRadius = androidx.compose.ui.geometry.CornerRadius(absH * 0.3f)
+                    drawRoundRect(absColor, topLeft = absTopLeft, size = absSize, cornerRadius = absRadius)
+                    drawRoundRect(outlineColor, topLeft = absTopLeft, size = absSize, cornerRadius = absRadius, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
                 }
             }
             drawCount(bauch.toString(), cx, startY + 3 * (absH + gapY) + absH * 0.5f)
         }
         
-        // SCHULTERN — Deltoid-Kappen (runde Schulter-muscles)
+        // SCHULTERN
         val schulter = muscleStats[MuscleGroup.SCHULTERN] ?: 0
         if (schulter > 0) {
             val deltoidColor = MuscleSchultern.copy(alpha = highlightAlpha)
             val deltoidR = w * 0.042f
-            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 + deltoidR * 0.3f, shoulderY + deltoidR * 0.2f))
-            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - deltoidR * 0.3f, shoulderY + deltoidR * 0.2f))
+            val leftDeltoidCenter = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 + deltoidR * 0.3f, shoulderY + deltoidR * 0.2f)
+            val rightDeltoidCenter = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - deltoidR * 0.3f, shoulderY + deltoidR * 0.2f)
+            drawCircle(deltoidColor, deltoidR, leftDeltoidCenter)
+            drawCircle(outlineColor, deltoidR, leftDeltoidCenter, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+            drawCircle(deltoidColor, deltoidR, rightDeltoidCenter)
+            drawCircle(outlineColor, deltoidR, rightDeltoidCenter, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
             drawCount(schulter.toString(), cx, shoulderY - deltoidR * 0.5f)
         }
         
-        // ARME — Bizeps-Bereiche (ovale Formen an den oberen Armen)
+        // ARME
         val arme = muscleStats[MuscleGroup.ARME] ?: 0
         if (arme > 0) {
             val armColor = MuscleArme.copy(alpha = highlightAlpha)
             val bicepW = armW * 0.7f
             val bicepH = armLen * 0.35f
             val bicepY = armTopY + armLen * 0.12f
-            drawOval(armColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.1f, bicepY),
-                size = androidx.compose.ui.geometry.Size(bicepW, bicepH)
-            )
-            drawOval(armColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - bicepW + armW * 0.1f, bicepY),
-                size = androidx.compose.ui.geometry.Size(bicepW, bicepH)
-            )
+            val bicepSize = androidx.compose.ui.geometry.Size(bicepW, bicepH)
+            val leftBicepTopLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.1f, bicepY)
+            val rightBicepTopLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - bicepW + armW * 0.1f, bicepY)
+            drawOval(armColor, topLeft = leftBicepTopLeft, size = bicepSize)
+            drawOval(outlineColor, topLeft = leftBicepTopLeft, size = bicepSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+            drawOval(armColor, topLeft = rightBicepTopLeft, size = bicepSize)
+            drawOval(outlineColor, topLeft = rightBicepTopLeft, size = bicepSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
             drawCount(arme.toString(), cx - shoulderW / 2 - armW * 0.2f, bicepY + bicepH * 0.6f)
         }
         
-        // BEINE — Quadrizeps (große ovale Oberschenkel)
+        // BEINE
         val beine = muscleStats[MuscleGroup.BEINE] ?: 0
         if (beine > 0) {
             val quadColor = MuscleBeine.copy(alpha = highlightAlpha)
             val quadW = legW * 0.75f
             val quadH = (kneeY - hipY) * 0.7f
             val quadY = hipY + (kneeY - hipY) * 0.1f
-            drawOval(quadColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - hipW * 0.42f, quadY),
-                size = androidx.compose.ui.geometry.Size(quadW, quadH)
-            )
-            drawOval(quadColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + hipW * 0.42f - quadW, quadY),
-                size = androidx.compose.ui.geometry.Size(quadW, quadH)
-            )
+            val quadSize = androidx.compose.ui.geometry.Size(quadW, quadH)
+            val leftQuadTopLeft = androidx.compose.ui.geometry.Offset(cx - hipW * 0.42f, quadY)
+            val rightQuadTopLeft = androidx.compose.ui.geometry.Offset(cx + hipW * 0.42f - quadW, quadY)
+            drawOval(quadColor, topLeft = leftQuadTopLeft, size = quadSize)
+            drawOval(outlineColor, topLeft = leftQuadTopLeft, size = quadSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+            drawOval(quadColor, topLeft = rightQuadTopLeft, size = quadSize)
+            drawOval(outlineColor, topLeft = rightQuadTopLeft, size = quadSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
             drawCount(beine.toString(), cx, hipY + (kneeY - hipY) * 0.4f)
         }
         
-        // WADEN — Calf-Bereiche (ovale Formen an den unteren Beinen)
+        // WADEN
         val waden = muscleStats[MuscleGroup.WAENDE] ?: 0
         if (waden > 0) {
             val calfColor = MuscleWaden.copy(alpha = highlightAlpha)
             val calfW = legW * 0.6f
             val calfH = (ankleY - kneeY) * 0.5f
             val calfY = kneeY + (ankleY - kneeY) * 0.15f
-            drawOval(calfColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - hipW * 0.35f, calfY),
-                size = androidx.compose.ui.geometry.Size(calfW, calfH)
-            )
-            drawOval(calfColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + hipW * 0.35f - calfW, calfY),
-                size = androidx.compose.ui.geometry.Size(calfW, calfH)
-            )
+            val calfSize = androidx.compose.ui.geometry.Size(calfW, calfH)
+            val leftCalfTopLeft = androidx.compose.ui.geometry.Offset(cx - hipW * 0.35f, calfY)
+            val rightCalfTopLeft = androidx.compose.ui.geometry.Offset(cx + hipW * 0.35f - calfW, calfY)
+            drawOval(calfColor, topLeft = leftCalfTopLeft, size = calfSize)
+            drawOval(outlineColor, topLeft = leftCalfTopLeft, size = calfSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+            drawOval(calfColor, topLeft = rightCalfTopLeft, size = calfSize)
+            drawOval(outlineColor, topLeft = rightCalfTopLeft, size = calfSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
             drawCount(waden.toString(), cx, kneeY + (ankleY - kneeY) * 0.4f)
         }
         
-        // RÜCKEN — seitlicher Indikator (da Vorderansicht, zeigen wir ihn rechts)
+        // RÜCKEN
         val ruecken = muscleStats[MuscleGroup.RUECKEN] ?: 0
         if (ruecken > 0) {
             val rueckenColor = MuscleRuecken.copy(alpha = 0.6f)
             val indicatorX = cx + chestW * 0.7f
             val indicatorY = chestY
-            drawCircle(
-                rueckenColor,
-                radius = w * 0.032f,
-                center = androidx.compose.ui.geometry.Offset(indicatorX, indicatorY)
-            )
+            val indicatorR = w * 0.032f
+            val indicatorCenter = androidx.compose.ui.geometry.Offset(indicatorX, indicatorY)
+            drawCircle(rueckenColor, indicatorR, indicatorCenter)
+            drawCircle(outlineColor, indicatorR, indicatorCenter, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
             drawCount(ruecken.toString(), indicatorX, indicatorY + 7f)
         }
     }
