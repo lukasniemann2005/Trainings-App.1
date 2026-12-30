@@ -156,16 +156,6 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        // Körper-Heat Map
-        BodyHeatMap(
-            muscleStats = viewModel.muscleGroupStats,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
         // Aktive Übungen Header
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -200,6 +190,13 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Körper-Heat Map als scrollbares Item
+            item {
+                BodyHeatMap(
+                    muscleStats = viewModel.muscleGroupStats,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             if (viewModel.exercisesInSession.isEmpty()) {
                 item {
                     EmptyStateCard()
@@ -1897,7 +1894,7 @@ fun BodyHeatMap(
                 muscleStats = muscleStats,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(280.dp)
+                    .height(220.dp)
             )
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -1954,249 +1951,196 @@ fun BodyCanvas(
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
-        val canvasWidth = size.width
-        val canvasHeight = size.height
-        val centerX = canvasWidth / 2
+        val w = size.width
+        val h = size.height
+        val cx = w / 2
         
-        // Körper-Proportionen (stilisiert, Vorderansicht)
-        val headRadius = canvasWidth * 0.08f
-        val headY = canvasHeight * 0.08f
-        val shoulderY = canvasHeight * 0.22f
-        val chestY = canvasHeight * 0.32f
-        val waistY = canvasHeight * 0.48f
-        val hipY = canvasHeight * 0.58f
-        val kneeY = canvasHeight * 0.78f
-        val bodyWidth = canvasWidth * 0.28f
-        val shoulderWidth = canvasWidth * 0.36f
+        // Proportionen (anatomisch inspiriert)
+        val headR = w * 0.07f
+        val headCY = h * 0.10f
+        val shoulderY = h * 0.24f
+        val chestY = h * 0.34f
+        val absY = h * 0.46f
+        val hipY = h * 0.58f
+        val kneeY = h * 0.78f
+        val shoulderW = w * 0.34f
+        val torsoW = w * 0.24f
+        val bodyColor = Color(0xFF2A2A4A)
         
-        // === KÖRPER-SILHOUETTE (dunkel) ===
+        val paint = android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = 24f
+            textAlign = android.graphics.Paint.Align.CENTER
+            isFakeBoldText = true
+        }
+        
+        fun drawCount(text: String, x: Float, y: Float, color: Int = android.graphics.Color.WHITE) {
+            paint.color = color
+            drawContext.canvas.nativeCanvas.drawText(text, x, y, paint)
+        }
+        
+        // === KÖRPER-SILHOUETTE ===
         // Kopf
-        drawCircle(
-            color = Color(0xFF2A2A4A),
-            radius = headRadius,
-            center = androidx.compose.ui.geometry.Offset(centerX, headY + headRadius)
-        )
-        
-        // Rumpf (Torso)
-        val torsoPath = androidx.compose.ui.graphics.Path().apply {
-            moveTo(centerX - shoulderWidth / 2, shoulderY)
-            lineTo(centerX + shoulderWidth / 2, shoulderY)
-            lineTo(centerX + bodyWidth / 2, waistY)
-            lineTo(centerX + bodyWidth / 2 * 0.8f, hipY)
-            lineTo(centerX - bodyWidth / 2 * 0.8f, hipY)
-            lineTo(centerX - bodyWidth / 2, waistY)
-            close()
-        }
-        drawPath(torsoPath, color = Color(0xFF2A2A4A))
-        
-        // Arme (links)
-        val leftArmPath = androidx.compose.ui.graphics.Path().apply {
-            moveTo(centerX - shoulderWidth / 2, shoulderY)
-            lineTo(centerX - shoulderWidth / 2 - canvasWidth * 0.06f, shoulderY + canvasHeight * 0.05f)
-            lineTo(centerX - shoulderWidth / 2 - canvasWidth * 0.04f, hipY - canvasHeight * 0.05f)
-            lineTo(centerX - shoulderWidth / 2 + canvasWidth * 0.02f, hipY - canvasHeight * 0.05f)
-            lineTo(centerX - shoulderWidth / 2 + canvasWidth * 0.02f, shoulderY + canvasHeight * 0.08f)
-            close()
-        }
-        drawPath(leftArmPath, color = Color(0xFF2A2A4A))
-        
-        // Arme (rechts)
-        val rightArmPath = androidx.compose.ui.graphics.Path().apply {
-            moveTo(centerX + shoulderWidth / 2, shoulderY)
-            lineTo(centerX + shoulderWidth / 2 + canvasWidth * 0.06f, shoulderY + canvasHeight * 0.05f)
-            lineTo(centerX + shoulderWidth / 2 + canvasWidth * 0.04f, hipY - canvasHeight * 0.05f)
-            lineTo(centerX + shoulderWidth / 2 - canvasWidth * 0.02f, hipY - canvasHeight * 0.05f)
-            lineTo(centerX + shoulderWidth / 2 - canvasWidth * 0.02f, shoulderY + canvasHeight * 0.08f)
-            close()
-        }
-        drawPath(rightArmPath, color = Color(0xFF2A2A4A))
-        
-        // Beine (links)
-        val leftLegPath = androidx.compose.ui.geometry.Offset(
-            centerX - bodyWidth * 0.3f, hipY
-        )
+        drawCircle(bodyColor, headR, androidx.compose.ui.geometry.Offset(cx, headCY))
+        // Hals
         drawRoundRect(
-            color = Color(0xFF2A2A4A),
-            topLeft = leftLegPath,
-            size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.35f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            bodyColor,
+            topLeft = androidx.compose.ui.geometry.Offset(cx - w * 0.03f, headCY + headR * 0.8f),
+            size = androidx.compose.ui.geometry.Size(w * 0.06f, h * 0.04f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx())
+        )
+        // Torso (Torso mit Taille)
+        val torso = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx - shoulderW / 2, shoulderY)
+            quadraticTo(cx - torsoW / 2, chestY, cx - torsoW / 2 * 0.85f, absY)
+            lineTo(cx - torsoW / 2 * 0.7f, hipY)
+            lineTo(cx + torsoW / 2 * 0.7f, hipY)
+            lineTo(cx + torsoW / 2 * 0.85f, absY)
+            quadraticTo(cx + torsoW / 2, chestY, cx + shoulderW / 2, shoulderY)
+            close()
+        }
+        drawPath(torso, bodyColor)
+        // Arme
+        val armW = w * 0.05f
+        val armLen = h * 0.32f
+        drawRoundRect(bodyColor,
+            topLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.3f, shoulderY),
+            size = androidx.compose.ui.geometry.Size(armW, armLen),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(armW / 2)
+        )
+        drawRoundRect(bodyColor,
+            topLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - armW * 0.7f, shoulderY),
+            size = androidx.compose.ui.geometry.Size(armW, armLen),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(armW / 2)
+        )
+        // Beine
+        val legW = torsoW * 0.38f
+        val legLen = h * 0.38f
+        drawRoundRect(bodyColor,
+            topLeft = androidx.compose.ui.geometry.Offset(cx - torsoW * 0.35f, hipY),
+            size = androidx.compose.ui.geometry.Size(legW, legLen),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(legW / 2)
+        )
+        drawRoundRect(bodyColor,
+            topLeft = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.35f - legW, hipY),
+            size = androidx.compose.ui.geometry.Size(legW, legLen),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(legW / 2)
         )
         
-        // Beine (rechts)
-        val rightLegPath = androidx.compose.ui.geometry.Offset(
-            centerX + bodyWidth * 0.02f, hipY
-        )
-        drawRoundRect(
-            color = Color(0xFF2A2A4A),
-            topLeft = rightLegPath,
-            size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.35f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-        )
+        // === MUSKEL-HIGHLIGHTS ===
         
-        // === MUSKELGRUPPEN-HIGHLIGHTS ===
-        
-        // BRUST (oberer Rumpf)
-        val brustCount = muscleStats[MuscleGroup.BRUST] ?: 0
-        if (brustCount > 0) {
-            drawRoundRect(
-                color = MuscleBrust.copy(alpha = 0.7f),
-                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.4f, chestY - canvasHeight * 0.04f),
-                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.8f, canvasHeight * 0.1f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
+        // BRUST — zwei pec-Formen (elliptisch)
+        val brust = muscleStats[MuscleGroup.BRUST] ?: 0
+        if (brust > 0) {
+            val pecW = torsoW * 0.42f
+            val pecH = h * 0.09f
+            val pecColor = MuscleBrust.copy(alpha = 0.75f)
+            drawOval(
+                pecColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx - pecW - w * 0.01f, chestY - pecH / 2),
+                size = androidx.compose.ui.geometry.Size(pecW, pecH)
             )
-            drawContext.canvas.nativeCanvas.drawText(
-                brustCount.toString(),
-                centerX,
-                chestY + canvasHeight * 0.01f,
-                android.graphics.Paint().apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 28f
-                    textAlign = android.graphics.Paint.Align.CENTER
-                    isFakeBoldText = true
-                }
+            drawOval(
+                pecColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx + w * 0.01f, chestY - pecH / 2),
+                size = androidx.compose.ui.geometry.Size(pecW, pecH)
             )
+            drawCount(brust.toString(), cx, chestY + pecH * 0.2f)
         }
         
-        // BAUCH (mittlerer Rumpf)
-        val bauchCount = muscleStats[MuscleGroup.BAUCH] ?: 0
-        if (bauchCount > 0) {
-            drawRoundRect(
-                color = MuscleBauch.copy(alpha = 0.7f),
-                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.3f, waistY - canvasHeight * 0.02f),
-                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.6f, canvasHeight * 0.1f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
-            )
-            drawContext.canvas.nativeCanvas.drawText(
-                bauchCount.toString(),
-                centerX,
-                waistY + canvasHeight * 0.03f,
-                android.graphics.Paint().apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 28f
-                    textAlign = android.graphics.Paint.Align.CENTER
-                    isFakeBoldText = true
+        // BAUCH — Six-Pack Grid (2 Spalten × 3 Reihen)
+        val bauch = muscleStats[MuscleGroup.BAUCH] ?: 0
+        if (bauch > 0) {
+            val absColor = MuscleBauch.copy(alpha = 0.75f)
+            val absW = torsoW * 0.28f
+            val absH = h * 0.035f
+            val gap = w * 0.015f
+            for (row in 0..2) {
+                for (col in 0..1) {
+                    val x = cx - absW - gap / 2 + col * (absW + gap)
+                    val y = absY + row * (absH + gap * 0.5f)
+                    drawRoundRect(
+                        absColor,
+                        topLeft = androidx.compose.ui.geometry.Offset(x, y),
+                        size = androidx.compose.ui.geometry.Size(absW, absH),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+                    )
                 }
-            )
+            }
+            drawCount(bauch.toString(), cx, absY + 3 * (absH + gap * 0.5f) + absH)
         }
         
-        // SCHULTERN (Schulterbereich links+rechts)
-        val schulterCount = muscleStats[MuscleGroup.SCHULTERN] ?: 0
-        if (schulterCount > 0) {
-            val shoulderColor = MuscleSchultern.copy(alpha = 0.7f)
-            // Links
+        // SCHULTERN — Deltoid-Kappen (runde Schultern)
+        val schulter = muscleStats[MuscleGroup.SCHULTERN] ?: 0
+        if (schulter > 0) {
+            val deltoidR = w * 0.045f
+            val deltoidColor = MuscleSchultern.copy(alpha = 0.75f)
+            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx - shoulderW / 2, shoulderY))
+            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx + shoulderW / 2, shoulderY))
+            drawCount(schulter.toString(), cx, shoulderY - deltoidR)
+        }
+        
+        // ARME — Bizeps-Bereiche (ovale Formen an den Armen)
+        val arme = muscleStats[MuscleGroup.ARME] ?: 0
+        if (arme > 0) {
+            val armColor = MuscleArme.copy(alpha = 0.75f)
+            val bicepW = armW * 0.8f
+            val bicepH = armLen * 0.4f
+            drawOval(armColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.15f, shoulderY + armLen * 0.15f),
+                size = androidx.compose.ui.geometry.Size(bicepW, bicepH)
+            )
+            drawOval(armColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - armW * 0.65f, shoulderY + armLen * 0.15f),
+                size = androidx.compose.ui.geometry.Size(bicepW, bicepH)
+            )
+            drawCount(arme.toString(), cx - shoulderW / 2 - armW * 0.3f, shoulderY + armLen * 0.35f)
+        }
+        
+        // BEINE — Quadrizeps (große ovale Oberschenkel)
+        val beine = muscleStats[MuscleGroup.BEINE] ?: 0
+        if (beine > 0) {
+            val quadColor = MuscleBeine.copy(alpha = 0.75f)
+            val quadW = legW * 0.85f
+            val quadH = legLen * 0.5f
+            drawOval(quadColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx - torsoW * 0.35f + legW * 0.075f, hipY + legLen * 0.05f),
+                size = androidx.compose.ui.geometry.Size(quadW, quadH)
+            )
+            drawOval(quadColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.35f - legW * 0.925f, hipY + legLen * 0.05f),
+                size = androidx.compose.ui.geometry.Size(quadW, quadH)
+            )
+            drawCount(beine.toString(), cx, hipY + legLen * 0.3f)
+        }
+        
+        // WADEN — untere Beinbereiche
+        val waden = muscleStats[MuscleGroup.WAENDE] ?: 0
+        if (waden > 0) {
+            val wadenColor = MuscleWaden.copy(alpha = 0.75f)
+            val calfW = legW * 0.7f
+            val calfH = legLen * 0.22f
+            drawOval(wadenColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx - torsoW * 0.35f + legW * 0.15f, hipY + legLen * 0.72f),
+                size = androidx.compose.ui.geometry.Size(calfW, calfH)
+            )
+            drawOval(wadenColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.35f - legW * 0.85f, hipY + legLen * 0.72f),
+                size = androidx.compose.ui.geometry.Size(calfW, calfH)
+            )
+            drawCount(waden.toString(), cx, hipY + legLen * 0.85f)
+        }
+        
+        // RÜCKEN — seitlicher Indikator (da Vorderansicht)
+        val ruecken = muscleStats[MuscleGroup.RUECKEN] ?: 0
+        if (ruecken > 0) {
+            val rueckenColor = MuscleRuecken.copy(alpha = 0.6f)
             drawCircle(
-                color = shoulderColor,
-                radius = canvasWidth * 0.05f,
-                center = androidx.compose.ui.geometry.Offset(centerX - shoulderWidth / 2, shoulderY)
+                rueckenColor,
+                radius = w * 0.035f,
+                center = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.7f, chestY)
             )
-            // Rechts
-            drawCircle(
-                color = shoulderColor,
-                radius = canvasWidth * 0.05f,
-                center = androidx.compose.ui.geometry.Offset(centerX + shoulderWidth / 2, shoulderY)
-            )
-            drawContext.canvas.nativeCanvas.drawText(
-                schulterCount.toString(),
-                centerX,
-                shoulderY + canvasHeight * 0.02f,
-                android.graphics.Paint().apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 24f
-                    textAlign = android.graphics.Paint.Align.CENTER
-                    isFakeBoldText = true
-                }
-            )
-        }
-        
-        // ARME (beide Armbereiche)
-        val armeCount = muscleStats[MuscleGroup.ARME] ?: 0
-        if (armeCount > 0) {
-            val armColor = MuscleArme.copy(alpha = 0.7f)
-            // Linker Arm
-            drawRoundRect(
-                color = armColor,
-                topLeft = androidx.compose.ui.geometry.Offset(centerX - shoulderWidth / 2 - canvasWidth * 0.04f, shoulderY + canvasHeight * 0.08f),
-                size = androidx.compose.ui.geometry.Size(canvasWidth * 0.05f, canvasHeight * 0.2f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-            )
-            // Rechter Arm
-            drawRoundRect(
-                color = armColor,
-                topLeft = androidx.compose.ui.geometry.Offset(centerX + shoulderWidth / 2 - canvasWidth * 0.01f, shoulderY + canvasHeight * 0.08f),
-                size = androidx.compose.ui.geometry.Size(canvasWidth * 0.05f, canvasHeight * 0.2f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-            )
-        }
-        
-        // BEINE (beide Beinbereiche)
-        val beineCount = muscleStats[MuscleGroup.BEINE] ?: 0
-        if (beineCount > 0) {
-            val beinColor = MuscleBeine.copy(alpha = 0.7f)
-            // Linkes Bein
-            drawRoundRect(
-                color = beinColor,
-                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.3f, hipY + canvasHeight * 0.05f),
-                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.25f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-            )
-            // Rechtes Bein
-            drawRoundRect(
-                color = beinColor,
-                topLeft = androidx.compose.ui.geometry.Offset(centerX + bodyWidth * 0.02f, hipY + canvasHeight * 0.05f),
-                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.25f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-            )
-            drawContext.canvas.nativeCanvas.drawText(
-                beineCount.toString(),
-                centerX,
-                hipY + canvasHeight * 0.18f,
-                android.graphics.Paint().apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 28f
-                    textAlign = android.graphics.Paint.Align.CENTER
-                    isFakeBoldText = true
-                }
-            )
-        }
-        
-        // WADEN (untere Beine)
-        val wadenCount = muscleStats[MuscleGroup.WAENDE] ?: 0
-        if (wadenCount > 0) {
-            val wadenColor = MuscleWaden.copy(alpha = 0.7f)
-            drawRoundRect(
-                color = wadenColor,
-                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.3f, hipY + canvasHeight * 0.28f),
-                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.07f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-            )
-            drawRoundRect(
-                color = wadenColor,
-                topLeft = androidx.compose.ui.geometry.Offset(centerX + bodyWidth * 0.02f, hipY + canvasHeight * 0.28f),
-                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.07f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
-            )
-        }
-        
-        // RÜCKEN (als seitlicher Indikator - da Vorderansicht, zeigen wir ihn als Pfeil)
-        val rueckenCount = muscleStats[MuscleGroup.RUECKEN] ?: 0
-        if (rueckenCount > 0) {
-            // Rücken wird als seitlicher Glow dargestellt
-            drawCircle(
-                color = MuscleRuecken.copy(alpha = 0.5f),
-                radius = canvasWidth * 0.04f,
-                center = androidx.compose.ui.geometry.Offset(centerX + bodyWidth * 0.6f, chestY)
-            )
-            drawContext.canvas.nativeCanvas.drawText(
-                rueckenCount.toString(),
-                centerX + bodyWidth * 0.6f,
-                chestY + 8f,
-                android.graphics.Paint().apply {
-                    color = android.graphics.Color.WHITE
-                    textSize = 20f
-                    textAlign = android.graphics.Paint.Align.CENTER
-                    isFakeBoldText = true
-                }
-            )
+            drawCount(ruecken.toString(), cx + torsoW * 0.7f, chestY + 8f)
         }
     }
 }
