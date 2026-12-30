@@ -72,7 +72,9 @@ class WorkoutViewModel : ViewModel() {
             session.copy(
                 sets = session.sets.map { set ->
                     if (set.id == setId) {
-                        val isPR = checkPersonalRecord(set.exerciseId, weight)
+                        // PR nur setzen wenn weight > current PR, nie zurücksetzen
+                        val currentPR = personalRecords[set.exerciseId] ?: 0f
+                        val isPR = set.isPersonalRecord || weight > currentPR
                         set.copy(weight = weight, reps = reps, rpe = rpe, isPersonalRecord = isPR)
                     } else set
                 }
@@ -231,9 +233,9 @@ class WorkoutViewModel : ViewModel() {
     fun exportHistoryToCsv(): String {
         val sb = StringBuilder()
         sb.append("Datum,Übung,Satz,Gewicht(kg),Wiederholungen,RPE,Satz-Typ,Notiz\n")
+        val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.GERMANY)
         workoutHistory.sortedByDescending { it.date }.forEach { session ->
-            val dateStr = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.GERMANY)
-                .format(java.util.Date(session.date))
+            val dateStr = dateFormat.format(java.util.Date(session.date))
             session.sets.forEach { set ->
                 val exerciseName = getExercise(set.exerciseId)?.name ?: set.exerciseId
                 sb.append("${escapeCsv(dateStr)},${escapeCsv(exerciseName)},${set.setNumber},${set.weight},${set.reps},${set.rpe},${escapeCsv(set.setType.displayName)},${escapeCsv(set.note)}\n")

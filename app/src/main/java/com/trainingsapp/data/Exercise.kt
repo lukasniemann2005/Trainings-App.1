@@ -61,14 +61,14 @@ data class WorkoutSession(
     val sets: List<WorkoutSet> = emptyList(),
     val notes: String = ""
 ) {
-    val totalSets: Int by lazy { sets.size }
-    val totalWeight: Float by lazy { sets.sumOf { it.weight.toDouble() * it.reps }.toFloat() }
-    val totalReps: Int by lazy { sets.sumOf { it.reps } }
-    val durationMinutes: Int by lazy {
-        if (sets.isEmpty()) return@lazy 0
-        val firstSet = sets.minByOrNull { it.timestamp } ?: return@lazy 0
-        val lastSet = sets.maxByOrNull { it.timestamp } ?: return@lazy 0
-        ((lastSet.timestamp - firstSet.timestamp) / WorkoutDefaults.MILLIS_PER_MINUTE).toInt()
+    val totalSets: Int get() = sets.size
+    val totalWeight: Float get() = sets.sumOf { it.weight.toDouble() * it.reps }.toFloat()
+    val totalReps: Int get() = sets.sumOf { it.reps }
+    val durationMinutes: Int get() {
+        if (sets.isEmpty()) return 0
+        val firstSet = sets.minByOrNull { it.timestamp } ?: return 0
+        val lastSet = sets.maxByOrNull { it.timestamp } ?: return 0
+        return ((lastSet.timestamp - firstSet.timestamp) / WorkoutDefaults.MILLIS_PER_MINUTE).toInt()
     }
 }
 
