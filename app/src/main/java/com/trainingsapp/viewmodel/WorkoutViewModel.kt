@@ -162,7 +162,7 @@ class WorkoutViewModel : ViewModel() {
     fun getExerciseHistory(exerciseId: String): List<WorkoutSet> = historyIndex[exerciseId] ?: emptyList()
     
     fun calculateOneRepMax(weight: Float, reps: Int): Float {
-        return weight * (1 + reps / WorkoutDefaults.EPEY_REP_DIVISOR)
+        return weight * (1 + reps / WorkoutDefaults.EPLEY_REP_DIVISOR)
     }
     
     // === ROUTINEN-VERWALTUNG ===
@@ -176,22 +176,21 @@ class WorkoutViewModel : ViewModel() {
     
     fun startRoutine(routine: WorkoutRoutine) {
         // Routine als neue Session starten — alle Übungen hinzufügen
-        var session = WorkoutSession()
+        val allSets = mutableListOf<WorkoutSet>()
         routine.exercises.forEach { routineEx ->
             val exercise = getExercise(routineEx.exerciseId) ?: return@forEach
             repeat(routineEx.sets) { setIdx ->
-                val newSet = WorkoutSet(
+                allSets.add(WorkoutSet(
                     exerciseId = routineEx.exerciseId,
                     setNumber = setIdx + 1,
                     weight = routineEx.weight,
                     reps = routineEx.reps,
                     rpe = WorkoutDefaults.DEFAULT_RPE,
                     restSeconds = routineEx.restSeconds
-                )
-                session = session.copy(sets = session.sets + newSet)
+                ))
             }
         }
-        currentSession = session
+        currentSession = WorkoutSession(sets = allSets)
         updateCaches()
     }
     
@@ -267,9 +266,9 @@ class WorkoutViewModel : ViewModel() {
         if (!isTodayOrYesterday) return 0
         
         // Streak von letztem Trainingstag rückwärts zählen
+        val cal = java.util.Calendar.getInstance()
         val sortedDays = workoutHistory
             .map { session ->
-                val cal = java.util.Calendar.getInstance()
                 cal.timeInMillis = session.date
                 cal.get(java.util.Calendar.DAY_OF_YEAR) to cal.get(java.util.Calendar.YEAR)
             }
@@ -365,11 +364,6 @@ class WorkoutViewModel : ViewModel() {
             .flatMap { it.sets }
             .groupBy { it.exerciseId }
             .mapValues { (_, sets) -> sets.sortedByDescending { it.timestamp } }
-    }
-    
-    private fun checkPersonalRecord(exerciseId: String, weight: Float): Boolean {
-        val currentPR = personalRecords[exerciseId] ?: 0f
-        return weight > currentPR
     }
     
     private fun updatePersonalRecords() {

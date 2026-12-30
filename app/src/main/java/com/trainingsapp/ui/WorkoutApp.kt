@@ -35,7 +35,7 @@ import com.trainingsapp.viewmodel.WorkoutViewModel
 
 @Composable
 fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
-    var selectedTab by remember { mutableStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
     val tabs = listOf("Training", "Historie", "Routinen")
     
     // Animierter Hintergrund mit Gradient (gecacht)
@@ -205,7 +205,7 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                     EmptyStateCard()
                 }
             } else {
-                items(viewModel.exerciseIdList) { exerciseId ->
+                items(viewModel.exerciseIdList, key = { it }) { exerciseId ->
                     val exercise = viewModel.getExercise(exerciseId)
                     exercise?.let { ex ->
                         ExerciseCard(
@@ -725,8 +725,8 @@ fun SetRow(
 ) {
     var weight by remember(set.id) { mutableStateOf(if (set.weight > 0) set.weight.toInt().toString() else "") }
     var reps by remember(set.id) { mutableStateOf(set.reps.toString()) }
-    var showSetTypeMenu by remember { mutableStateOf(false) }
-    var showNoteField by remember { mutableStateOf(set.note.isNotEmpty()) }
+    var showSetTypeMenu by remember(set.id) { mutableStateOf(false) }
+    var showNoteField by remember(set.id) { mutableStateOf(set.note.isNotEmpty()) }
     var note by remember(set.id) { mutableStateOf(set.note) }
     val haptic = LocalHapticFeedback.current
     
@@ -1048,7 +1048,7 @@ fun AddExerciseDialog(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(filteredExercises) { exercise ->
+                    items(filteredExercises, key = { it.id }) { exercise ->
                         ExerciseSelectionItem(
                             exercise = exercise,
                             onClick = { onShowDetails(exercise) }
@@ -1511,7 +1511,7 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
                 }
             }
         } else {
-            items(sessions.size) { index ->
+            items(sessions.size, key = { sessions[it].id }) { index ->
                 val session = sessions[index]
                 HistorySessionCard(session = session, viewModel = viewModel)
             }
@@ -1521,7 +1521,7 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
 
 @Composable
 fun HistorySessionCard(session: WorkoutSession, viewModel: WorkoutViewModel) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember(session.id) { mutableStateOf(false) }
     
     Card(
         modifier = Modifier
@@ -1660,7 +1660,7 @@ fun RoutinesScreen(viewModel: WorkoutViewModel) {
                     }
                 }
             } else {
-                items(viewModel.routines.size) { index ->
+                items(viewModel.routines.size, key = { viewModel.routines[it].id }) { index ->
                     val routine = viewModel.routines[index]
                     RoutineCard(
                         routine = routine,
@@ -1808,7 +1808,7 @@ fun CreateRoutineDialog(
                         .heightIn(min = 100.dp, max = 300.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    items(selectedExercises.size) { index ->
+                    items(selectedExercises.size, key = { selectedExercises[it].exerciseId }) { index ->
                         val ex = selectedExercises[index]
                         val exercise = ExerciseLibrary.getExercise(ex.exerciseId)
                         Row(
@@ -1916,7 +1916,7 @@ fun SimpleExercisePicker(
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(ExerciseLibrary.exercises.size) { index ->
+                    items(ExerciseLibrary.exercises.size, key = { ExerciseLibrary.exercises[it].id }) { index ->
                         val exercise = ExerciseLibrary.exercises[index]
                         Card(
                             modifier = Modifier
