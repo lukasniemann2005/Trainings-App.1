@@ -29,18 +29,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.trainingsapp.data.*
 import com.trainingsapp.ui.theme.*
 import com.trainingsapp.viewmodel.WorkoutViewModel
-import kotlinx.coroutines.delay
 
 @Composable
 fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
-    // Rest Timer Countdown
-    LaunchedEffect(viewModel.showRestTimer) {
-        while (viewModel.showRestTimer && viewModel.restTimerSeconds > 0) {
-            delay(1000)
-            viewModel.tickRestTimer()
-        }
-    }
-
     // Animierter Hintergrund mit Gradient
     Box(
         modifier = Modifier

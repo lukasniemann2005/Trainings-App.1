@@ -4,7 +4,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.trainingsapp.data.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class WorkoutViewModel : ViewModel() {
     var currentSession by mutableStateOf(WorkoutSession())
@@ -25,13 +30,16 @@ class WorkoutViewModel : ViewModel() {
     var workoutHistory by mutableStateOf<List<WorkoutSession>>(emptyList())
         private set
     
-    // === CACHED WERTE (werden in updateSession aktualisiert) ===
+    // === CACHED WERTE ===
     private var cachedExercisesInSession by mutableStateOf<Map<String, Int>>(emptyMap())
     private var cachedLastWeights by mutableStateOf<Map<String, Float>>(emptyMap())
     private var cachedMuscleGroupStats by mutableStateOf<Map<MuscleGroup, Int>>(emptyMap())
     private var historyIndex by mutableStateOf<Map<String, List<WorkoutSet>>>(emptyMap())
     
-    // === BERECHNETE PROPERTIES (nur lesen, keine Side-Effects) ===
+    // === TIMER COROUTINE ===
+    private var restTimerJob: Job? = null
+    
+    // === BERECHNETE PROPERTIES ===
     val exercisesInSession: Map<String, Int> get() = cachedExercisesInSession
     val muscleGroupStats: Map<MuscleGroup, Int> get() = cachedMuscleGroupStats
     
@@ -63,23 +71,31 @@ class WorkoutViewModel : ViewModel() {
         updateSession { it.copy(sets = it.sets.filter { set -> set.id != setId }) }
     }
     
+    // === TIMER: Startet Coroutine im ViewModel ===
     fun startRestTimer(seconds: Int) {
+        restTimerJob?.cancel()
         restTimerSeconds = seconds
         showRestTimer = true
-    }
-    
-    fun tickRestTimer() {
-        if (restTimerSeconds > 0) {
-            restTimerSeconds--
-            if (restTimerSeconds == 0) {
-                showRestTimer = false
+        restTimerJob = viewModelScope.launch {
+            while (isActive && restTimerSeconds > 0) {
+                delay(1000)
+                restTimerSeconds--
             }
+            showRestTimer = false
+            restTimerSeconds = 0
         }
     }
     
     fun closeRestTimer() {
+        restTimerJob?.cancel()
+        restTimerJob = null
         showRestTimer = false
         restTimerSeconds = 0
+    }
+    
+    override fun onCleared() {
+        restTimerJob?.cancel()
+        super.onCleared()
     }
     
     fun finishWorkout() {
@@ -100,13 +116,10 @@ class WorkoutViewModel : ViewModel() {
         showAddExerciseDialog = false
     }
     
-    // Optimiert: Nutzt ExerciseLibrary Map für O(1) Lookup
     fun getExercise(exerciseId: String): Exercise? = ExerciseLibrary.getExercise(exerciseId)
     
-    // Cached Last Weight für O(1) Access
     fun getLastWeight(exerciseId: String): Float = cachedLastWeights[exerciseId] ?: 0f
     
-    // Optimiert: Nutzt History Index statt flatMap über alle Workouts
     fun getExerciseHistory(exerciseId: String): List<WorkoutSet> = historyIndex[exerciseId] ?: emptyList()
     
     fun calculateOneRepMax(weight: Float, reps: Int): Float {
@@ -115,7 +128,6 @@ class WorkoutViewModel : ViewModel() {
     
     // === PRIVATE HELPERS ===
     
-    // DRY: Gemeinsame Set-Erstellung für addExerciseToSession und addSet
     private fun createNewSet(exerciseId: String): WorkoutSet {
         val setCount = currentSession.sets.count { it.exerciseId == exerciseId }
         return WorkoutSet(
@@ -128,13 +140,11 @@ class WorkoutViewModel : ViewModel() {
         )
     }
     
-    // Zentrale Update-Methode: aktualisiert Session UND alle Caches
     private fun updateSession(update: (WorkoutSession) -> WorkoutSession) {
         currentSession = update(currentSession)
         updateCaches()
     }
     
-    // Berechnet alle Caches neu basierend auf currentSession
     private fun updateCaches() {
         cachedExercisesInSession = currentSession.sets
             .groupBy { it.exerciseId }
@@ -145,7 +155,6 @@ class WorkoutViewModel : ViewModel() {
             .groupingBy { it.muscleGroup }
             .eachCount()
         
-        // Last Weights nur für Übungen in aktueller Session aktualisieren
         val sessionExerciseIds = currentSession.sets.map { it.exerciseId }.toSet()
         cachedLastWeights = cachedLastWeights.filterKeys { it in sessionExerciseIds } +
             sessionExerciseIds.associateWith { exerciseId ->
@@ -153,7 +162,6 @@ class WorkoutViewModel : ViewModel() {
             }
     }
     
-    // Baut Index für schnelle History-Queries
     private fun updateHistoryIndex() {
         historyIndex = workoutHistory
             .flatMap { it.sets }
