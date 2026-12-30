@@ -32,11 +32,14 @@ import com.trainingsapp.viewmodel.WorkoutViewModel
 
 @Composable
 fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
-    // Animierter Hintergrund mit Gradient
+    // Animierter Hintergrund mit Gradient (gecacht)
+    val backgroundGradient = remember {
+        Brush.verticalGradient(listOf(DarkBackground, DarkSurface, DarkSurfaceVariant))
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(DarkBackground, DarkSurface, DarkSurfaceVariant)))
+            .background(backgroundGradient)
     ) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -104,12 +107,12 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
                             EmptyStateCard()
                         }
                     } else {
-                        items(viewModel.exercisesInSession.toList()) { (exerciseId, setCount) ->
+                        items(viewModel.exerciseIdList) { exerciseId ->
                             val exercise = viewModel.getExercise(exerciseId)
                             exercise?.let { ex ->
                                 ExerciseCard(
                                     exercise = ex,
-                                    sets = viewModel.currentSession.sets.filter { it.exerciseId == exerciseId },
+                                    sets = viewModel.getSetsForExercise(exerciseId),
                                     lastWeight = viewModel.getLastWeight(exerciseId),
                                     onUpdateSet = { setId, weight, reps, rpe ->
                                         viewModel.updateSet(setId, weight, reps, rpe)
@@ -125,13 +128,16 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Button zum Hinzufügen von Übungen
+                // Button zum Hinzufügen von Übungen (Gradient gecacht)
+                val addButtonGradient = remember {
+                    Brush.horizontalGradient(listOf(VioletPrimary, VioletDark))
+                }
                 GradientButton(
                     onClick = { viewModel.showAddExerciseDialog() },
                     modifier = Modifier.fillMaxWidth(),
                     text = "Übung hinzufügen",
                     icon = Icons.Default.Add,
-                    gradient = Brush.horizontalGradient(listOf(VioletPrimary, VioletDark))
+                    gradient = addButtonGradient
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -901,7 +907,9 @@ fun RestTimerOverlay(
     onClose: () -> Unit
 ) {
     val progress by animateFloatAsState(
-        targetValue = if (seconds > 0) seconds.toFloat() / 90f else 0f,
+        targetValue = if (seconds > 0) {
+            seconds.toFloat() / WorkoutDefaults.DEFAULT_REST_SECONDS.toFloat()
+        } else 0f,
         animationSpec = tween(1000, easing = LinearEasing),
         label = "timer"
     )

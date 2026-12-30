@@ -35,6 +35,8 @@ class WorkoutViewModel : ViewModel() {
     private var cachedLastWeights by mutableStateOf<Map<String, Float>>(emptyMap())
     private var cachedMuscleGroupStats by mutableStateOf<Map<MuscleGroup, Int>>(emptyMap())
     private var historyIndex by mutableStateOf<Map<String, List<WorkoutSet>>>(emptyMap())
+    private var cachedSetsByExercise by mutableStateOf<Map<String, List<WorkoutSet>>>(emptyMap())
+    private var cachedExerciseIdList by mutableStateOf<List<String>>(emptyList())
     
     // === TIMER COROUTINE ===
     private var restTimerJob: Job? = null
@@ -42,6 +44,10 @@ class WorkoutViewModel : ViewModel() {
     // === BERECHNETE PROPERTIES ===
     val exercisesInSession: Map<String, Int> get() = cachedExercisesInSession
     val muscleGroupStats: Map<MuscleGroup, Int> get() = cachedMuscleGroupStats
+    val exerciseIdList: List<String> get() = cachedExerciseIdList
+    
+    // Sets gruppiert nach exerciseId für O(1) Access in UI
+    fun getSetsForExercise(exerciseId: String): List<WorkoutSet> = cachedSetsByExercise[exerciseId] ?: emptyList()
     
     fun addExerciseToSession(exercise: Exercise) {
         val newSet = createNewSet(exercise.id)
@@ -154,9 +160,11 @@ class WorkoutViewModel : ViewModel() {
     }
     
     private fun updateCaches() {
-        cachedExercisesInSession = currentSession.sets
-            .groupBy { it.exerciseId }
-            .mapValues { it.value.size }
+        val setsByExercise = currentSession.sets.groupBy { it.exerciseId }
+        
+        cachedExercisesInSession = setsByExercise.mapValues { it.value.size }
+        cachedSetsByExercise = setsByExercise
+        cachedExerciseIdList = setsByExercise.keys.toList()
         
         cachedMuscleGroupStats = currentSession.sets
             .mapNotNull { ExerciseLibrary.getExercise(it.exerciseId) }
