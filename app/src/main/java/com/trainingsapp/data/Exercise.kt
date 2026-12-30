@@ -51,7 +51,7 @@ data class WorkoutSession(
     val notes: String = ""
 ) {
     val totalSets: Int by lazy { sets.size }
-    val totalWeight: Float by lazy { sets.sumOf { it.weight * it.reps }.toFloat() }
+    val totalWeight: Float by lazy { sets.sumOf { it.weight.toDouble() * it.reps }.toFloat() }
     val totalReps: Int by lazy { sets.sumOf { it.reps } }
     val durationMinutes: Int by lazy {
         if (sets.isEmpty()) return@lazy 0

@@ -1,8 +1,8 @@
 package com.trainingsapp.ui.theme
 
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.LinearGradient
+import androidx.compose.ui.graphics.Color
 
 // === ORANGE TÖNE (Primary - Energie, Motivation) ===
 val OrangePrimary = Color(0xFFFF6B35)
@@ -28,29 +28,29 @@ val DarkSurfaceElevated = Color(0xFF0F3460)
 val DarkOnSurface = Color(0xFFE8E8F0)
 val DarkOnSurfaceVariant = Color(0xFFB8B8C8)
 
-// === GRADIENTS für Tiefe ===
-val OrangeGradient = LinearGradient(
+// === GRADIENTS für Tiefe (mittels Brush.linearGradient) ===
+val OrangeGradient = Brush.linearGradient(
     colors = listOf(OrangePrimary, OrangeDark),
-    start = androidx.compose.ui.geometry.Offset(0f, 0f),
-    end = androidx.compose.ui.geometry.Offset(1000f, 1000f)
+    start = Offset(0f, 0f),
+    end = Offset(1000f, 1000f)
 )
 
-val VioletGradient = LinearGradient(
+val VioletGradient = Brush.linearGradient(
     colors = listOf(VioletPrimary, VioletDark),
-    start = androidx.compose.ui.geometry.Offset(0f, 0f),
-    end = androidx.compose.ui.geometry.Offset(1000f, 1000f)
+    start = Offset(0f, 0f),
+    end = Offset(1000f, 1000f)
 )
 
-val BackgroundGradient = LinearGradient(
+val BackgroundGradient = Brush.linearGradient(
     colors = listOf(DarkBackground, DarkSurface, DarkSurfaceVariant),
-    start = androidx.compose.ui.geometry.Offset(0f, 0f),
-    end = androidx.compose.ui.geometry.Offset(0f, 2000f)
+    start = Offset(0f, 0f),
+    end = Offset(0f, 2000f)
 )
 
-val CardGradient = LinearGradient(
+val CardGradient = Brush.linearGradient(
     colors = listOf(DarkSurface, DarkSurfaceVariant),
-    start = androidx.compose.ui.geometry.Offset(0f, 0f),
-    end = androidx.compose.ui.geometry.Offset(1000f, 1000f)
+    start = Offset(0f, 0f),
+    end = Offset(1000f, 1000f)
 )
 
 // === ACCENT FARBEN ===
