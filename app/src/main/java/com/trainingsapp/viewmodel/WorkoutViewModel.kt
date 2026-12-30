@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import com.trainingsapp.data.*
 
 class WorkoutViewModel : ViewModel() {
-    var currentSession by mutableStateOf(WorkoutSession())
+    var currentSession by mutableStateOf( WorkoutSession())
         private set
     
     var selectedExercise by mutableStateOf<Exercise?>(null)
@@ -28,6 +28,32 @@ class WorkoutViewModel : ViewModel() {
     var workoutHistory by mutableStateOf<List<WorkoutSession>>(emptyList())
         private set
     
+    // Cached Werte für Performance
+    private var cachedExercisesInSession by mutableStateOf<Map<String, Int>>(emptyMap())
+    private var cachedLastWeights by mutableStateOf<Map<String, Float>>(emptyMap())
+    
+    // Berechnete Properties mit Caching
+    val exercisesInSession: Map<String, Int>
+        get() {
+            if (cachedExercisesInSession.isEmpty() && currentSession.sets.isNotEmpty()) {
+                cachedExercisesInSession = currentSession.sets
+                    .groupBy { it.exerciseId }
+                    .mapValues { it.value.size }
+            }
+            return cachedExercisesInSession
+        }
+    
+    val muscleGroupStats: Map<MuscleGroup, Int>
+        get() {
+            val stats = mutableMapOf<MuscleGroup, Int>()
+            currentSession.sets.forEach { set ->
+                ExerciseLibrary.getExercise(set.exerciseId)?.let { ex ->
+                    stats[ex.muscleGroup] = (stats[ex.muscleGroup] ?: 0) + 1
+                }
+            }
+            return stats
+        }
+    
     fun selectExercise(exercise: Exercise) {
         selectedExercise = exercise
     }
@@ -36,33 +62,48 @@ class WorkoutViewModel : ViewModel() {
         val newSet = WorkoutSet(
             exerciseId = exercise.id,
             setNumber = currentSession.sets.count { it.exerciseId == exercise.id } + 1,
-            weight = 0f,
+            weight = getLastWeight(exercise.id),
             reps = 10,
             rpe = 7,
             restSeconds = 90
         )
-        currentSession = currentSession.copy(
-            sets = currentSession.sets + newSet
-        )
+        updateSession { it.copy(sets = it.sets + newSet) }
         showAddExerciseDialog = false
+        invalidateCaches()
+    }
+    
+    // NEU: Fehlende addSet Methode (Bug #2 behoben)
+    fun addSet(exerciseId: String) {
+        val setCount = currentSession.sets.count { it.exerciseId == exerciseId }
+        val newSet = WorkoutSet(
+            exerciseId = exerciseId,
+            setNumber = setCount + 1,
+            weight = getLastWeight(exerciseId),
+            reps = 10,
+            rpe = 7,
+            restSeconds = 90
+        )
+        updateSession { it.copy(sets = it.sets + newSet) }
+        invalidateCaches()
     }
     
     fun updateSet(setId: String, weight: Float, reps: Int, rpe: Int) {
-        currentSession = currentSession.copy(
-            sets = currentSession.sets.map { set ->
-                if (set.id == setId) {
-                    // Prüfe auf Personal Record
-                    val isPR = checkPersonalRecord(set.exerciseId, weight)
-                    set.copy(weight = weight, reps = reps, rpe = rpe, isPersonalRecord = isPR)
-                } else set
-            }
-        )
+        updateSession { session ->
+            session.copy(
+                sets = session.sets.map { set ->
+                    if (set.id == setId) {
+                        val isPR = checkPersonalRecord(set.exerciseId, weight)
+                        set.copy(weight = weight, reps = reps, rpe = rpe, isPersonalRecord = isPR)
+                    } else set
+                }
+            )
+        }
+        invalidateCaches()
     }
     
     fun removeSet(setId: String) {
-        currentSession = currentSession.copy(
-            sets = currentSession.sets.filter { it.id != setId }
-        )
+        updateSession { it.copy(sets = it.sets.filter { set -> set.id != setId }) }
+        invalidateCaches()
     }
     
     fun startRestTimer(seconds: Int) {
@@ -87,9 +128,9 @@ class WorkoutViewModel : ViewModel() {
     fun finishWorkout() {
         if (currentSession.sets.isNotEmpty()) {
             workoutHistory = workoutHistory + currentSession
-            // Update Personal Records
             updatePersonalRecords()
             currentSession = WorkoutSession()
+            invalidateCaches()
         }
     }
     
@@ -99,6 +140,38 @@ class WorkoutViewModel : ViewModel() {
     
     fun hideAddExerciseDialog() {
         showAddExerciseDialog = false
+    }
+    
+    // Optimiert: Nutzt ExerciseLibrary Map statt linearer Suche
+    fun getExercise(exerciseId: String): Exercise? = ExerciseLibrary.getExercise(exerciseId)
+    
+    // Optimiert: Cached Last Weights
+    fun getLastWeight(exerciseId: String): Float {
+        return cachedLastWeights[exerciseId] ?: run {
+            val weight = getExerciseHistory(exerciseId).firstOrNull()?.weight ?: 0f
+            cachedLastWeights = cachedLastWeights + (exerciseId to weight)
+            weight
+        }
+    }
+    
+    fun getExerciseHistory(exerciseId: String): List<WorkoutSet> {
+        return workoutHistory.flatMap { session ->
+            session.sets.filter { it.exerciseId == exerciseId }
+        }.sortedByDescending { it.timestamp }
+    }
+    
+    fun calculateOneRepMax(weight: Float, reps: Int): Float {
+        return weight * (1 + reps / 30f)
+    }
+    
+    // Helper Methods
+    private fun updateSession(update: (WorkoutSession) -> WorkoutSession) {
+        currentSession = update(currentSession)
+    }
+    
+    private fun invalidateCaches() {
+        cachedExercisesInSession = emptyMap()
+        cachedLastWeights = emptyMap()
     }
     
     private fun checkPersonalRecord(exerciseId: String, weight: Float): Boolean {
@@ -115,31 +188,5 @@ class WorkoutViewModel : ViewModel() {
             }
         }
         personalRecords = newPRs
-    }
-    
-    fun getExerciseHistory(exerciseId: String): List<WorkoutSet> {
-        return workoutHistory.flatMap { session ->
-            session.sets.filter { it.exerciseId == exerciseId }
-        }.sortedByDescending { it.timestamp }
-    }
-    
-    fun getLastWeight(exerciseId: String): Float {
-        return getExerciseHistory(exerciseId).firstOrNull()?.weight ?: 0f
-    }
-    
-    fun calculateOneRepMax(weight: Float, reps: Int): Float {
-        // Epley Formel: weight * (1 + reps/30)
-        return weight * (1 + reps / 30f)
-    }
-    
-    fun getMuscleGroupStats(): Map<MuscleGroup, Int> {
-        val stats = mutableMapOf<MuscleGroup, Int>()
-        currentSession.sets.forEach { set ->
-            val exercise = ExerciseLibrary.exercises.find { it.id == set.exerciseId }
-            exercise?.let { ex ->
-                stats[ex.muscleGroup] = (stats[ex.muscleGroup] ?: 0) + 1
-            }
-        }
-        return stats
     }
 }

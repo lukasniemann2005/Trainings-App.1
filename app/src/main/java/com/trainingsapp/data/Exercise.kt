@@ -1,13 +1,16 @@
 package com.trainingsapp.data
 
-enum class MuscleGroup(val displayName: String, val color: androidx.compose.ui.graphics.Color) {
-    BRUST("Brust", androidx.compose.ui.graphics.Color(0xFFFF6B35)),
-    RUECKEN("Rücken", androidx.compose.ui.graphics.Color(0xFF9B5DE5)),
-    BEINE("Beine", androidx.compose.ui.graphics.Color(0xFFFF8C61)),
-    SCHULTERN("Schultern", androidx.compose.ui.graphics.Color(0xFFB983F0)),
-    ARME("Arme", androidx.compose.ui.graphics.Color(0xFFE55A2B)),
-    BAUCH("Bauch", androidx.compose.ui.graphics.Color(0xFF7B3FB8)),
-    WAENDE("Waden", androidx.compose.ui.graphics.Color(0xFFFFB983))
+import androidx.compose.ui.graphics.Color
+import com.trainingsapp.ui.theme.*
+
+enum class MuscleGroup(val displayName: String, val color: Color) {
+    BRUST("Brust", MuscleBrust),
+    RUECKEN("Rücken", MuscleRuecken),
+    BEINE("Beine", MuscleBeine),
+    SCHULTERN("Schultern", MuscleSchultern),
+    ARME("Arme", MuscleArme),
+    BAUCH("Bauch", MuscleBauch),
+    WAENDE("Waden", MuscleWaden)
 }
 
 data class Exercise(
@@ -23,7 +26,7 @@ data class WorkoutSet(
     val setNumber: Int,
     val weight: Float,
     val reps: Int,
-    val rpe: Int = 7, // Rate of Perceived Exertion (1-10)
+    val rpe: Int = 7,
     val restSeconds: Int = 90,
     val isPersonalRecord: Boolean = false,
     val timestamp: Long = System.currentTimeMillis()
@@ -89,4 +92,9 @@ object ExerciseLibrary {
         Exercise("russian_twist", "Russische Drehung", MuscleGroup.BAUCH, "Drehen mit Gewicht"),
         Exercise("leg_raise", "Beinheben", MuscleGroup.BAUCH, "Heben der Beine im Liegen")
     )
+    
+    // Performance-Optimierung: Map für O(1) Lookup
+    val exerciseMap: Map<String, Exercise> = exercises.associateBy { it.id }
+    
+    fun getExercise(id: String): Exercise? = exerciseMap[id]
 }
