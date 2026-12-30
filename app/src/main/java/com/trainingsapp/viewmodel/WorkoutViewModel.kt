@@ -176,7 +176,7 @@ class WorkoutViewModel : ViewModel() {
         // Routine als neue Session starten — alle Übungen hinzufügen
         var session = WorkoutSession()
         routine.exercises.forEach { routineEx ->
-            val exercise = ExerciseLibrary.getExercise(routineEx.exerciseId) ?: return@forEach
+            val exercise = getExercise(routineEx.exerciseId) ?: return@forEach
             repeat(routineEx.sets) { setIdx ->
                 val newSet = WorkoutSet(
                     exerciseId = routineEx.exerciseId,
@@ -200,11 +200,12 @@ class WorkoutViewModel : ViewModel() {
     
     // === FORTSCHRITTSDATEN für Charts ===
     fun getProgressData(exerciseId: String): List<Pair<Long, Float>> {
+        val millisPerDay = WorkoutDefaults.MILLIS_PER_MINUTE * 60 * 24
         return getExerciseHistory(exerciseId)
-            .groupBy { it.timestamp / WorkoutDefaults.MILLIS_PER_MINUTE }
+            .groupBy { it.timestamp / millisPerDay }
             .map { (day, sets) ->
                 val maxWeight = sets.maxOfOrNull { it.weight } ?: 0f
-                day.toLong() * WorkoutDefaults.MILLIS_PER_MINUTE to maxWeight
+                day * millisPerDay to maxWeight
             }
             .sortedBy { it.first }
     }
@@ -223,6 +224,10 @@ class WorkoutViewModel : ViewModel() {
     }
     
     // === CSV EXPORT ===
+    private fun escapeCsv(value: String): String {
+        return "\"" + value.replace("\"", "\"\"") + "\""
+    }
+    
     fun exportHistoryToCsv(): String {
         val sb = StringBuilder()
         sb.append("Datum,Übung,Satz,Gewicht(kg),Wiederholungen,RPE,Satz-Typ,Notiz\n")
@@ -231,7 +236,7 @@ class WorkoutViewModel : ViewModel() {
                 .format(java.util.Date(session.date))
             session.sets.forEach { set ->
                 val exerciseName = getExercise(set.exerciseId)?.name ?: set.exerciseId
-                sb.append("\"$dateStr\",\"$exerciseName\",${set.setNumber},${set.weight},${set.reps},${set.rpe},${set.setType.displayName},\"${set.note}\"\n")
+                sb.append("${escapeCsv(dateStr)},${escapeCsv(exerciseName)},${set.setNumber},${set.weight},${set.reps},${set.rpe},${escapeCsv(set.setType.displayName)},${escapeCsv(set.note)}\n")
             }
         }
         return sb.toString()
@@ -240,17 +245,36 @@ class WorkoutViewModel : ViewModel() {
     // === STREAKS ===
     fun getCurrentStreak(): Int {
         if (workoutHistory.isEmpty()) return 0
-        val sortedDates = workoutHistory.map { it.date }.sorted()
-        val calendar = java.util.Calendar.getInstance()
-        var streak = 0
-        var currentDate = calendar.get(java.util.Calendar.DAY_OF_YEAR)
-        val sortedDays = sortedDates.map { date ->
-            val cal = java.util.Calendar.getInstance()
-            cal.time = java.util.Date(date)
-            cal.get(java.util.Calendar.DAY_OF_YEAR) to cal.get(java.util.Calendar.YEAR)
-        }.distinct().sortedBy { it.second * 1000 + it.first }
         
-        // Einfache Streak-Berechnung: aufeinanderfolgende Tage
+        val calendar = java.util.Calendar.getInstance()
+        val today = calendar.get(java.util.Calendar.DAY_OF_YEAR)
+        val todayYear = calendar.get(java.util.Calendar.YEAR)
+        
+        // Letztes Trainingstag
+        val lastWorkoutDate = workoutHistory.maxOfOrNull { it.date } ?: return 0
+        val lastCal = java.util.Calendar.getInstance()
+        lastCal.time = java.util.Date(lastWorkoutDate)
+        val lastDay = lastCal.get(java.util.Calendar.DAY_OF_YEAR)
+        val lastYear = lastCal.get(java.util.Calendar.YEAR)
+        
+        // Streak ist 0 wenn letztes Training nicht heute oder gestern war
+        val yesterday = if (today == 1) 365 else today - 1
+        val yesterdayYear = if (today == 1) todayYear - 1 else todayYear
+        val isTodayOrYesterday = (lastDay == today && lastYear == todayYear) ||
+            (lastDay == yesterday && lastYear == yesterdayYear)
+        if (!isTodayOrYesterday) return 0
+        
+        // Streak von letztem Trainingstag rückwärts zählen
+        val sortedDays = workoutHistory
+            .map { date ->
+                val cal = java.util.Calendar.getInstance()
+                cal.time = java.util.Date(date)
+                cal.get(java.util.Calendar.DAY_OF_YEAR) to cal.get(java.util.Calendar.YEAR)
+            }
+            .distinct()
+            .sortedBy { it.second * 1000 + it.first }
+        
+        var streak = 0
         var lastDay: Int? = null
         var lastYear: Int? = null
         for ((day, year) in sortedDays.reversed()) {
@@ -324,7 +348,7 @@ class WorkoutViewModel : ViewModel() {
         cachedExerciseIdList = setsByExercise.keys.toList()
         
         cachedMuscleGroupStats = currentSession.sets
-            .mapNotNull { ExerciseLibrary.getExercise(it.exerciseId) }
+            .mapNotNull { getExercise(it.exerciseId) }
             .groupingBy { it.muscleGroup }
             .eachCount()
         

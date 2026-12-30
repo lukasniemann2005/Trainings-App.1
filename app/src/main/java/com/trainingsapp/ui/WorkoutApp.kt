@@ -2411,8 +2411,10 @@ fun ProgressChart(
         }
         
         // Data Points
+        val timeRange = (data.last().first() - data.first().first()).toFloat()
+        val safeTimeRange = if (timeRange > 0) timeRange else 1f
         val points = data.map { (timestamp, weight) ->
-            val x = padding + chartWidth * (timestamp - data.first().first).toFloat() / (data.last().first() - data.first().first()).toFloat()
+            val x = padding + chartWidth * (timestamp - data.first().first).toFloat() / safeTimeRange
             val y = padding + chartHeight * (1f - (weight - minWeight) / weightRange)
             androidx.compose.ui.geometry.Offset(x, y)
         }
