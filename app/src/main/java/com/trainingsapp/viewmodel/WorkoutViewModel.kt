@@ -251,44 +251,44 @@ class WorkoutViewModel : ViewModel() {
         val todayYear = calendar.get(java.util.Calendar.YEAR)
         
         // Letztes Trainingstag
-        val lastWorkoutDate = workoutHistory.maxOfOrNull { it.date } ?: return 0
+        val lastWorkoutTimestamp = workoutHistory.maxOfOrNull { it.date } ?: return 0
         val lastCal = java.util.Calendar.getInstance()
-        lastCal.time = java.util.Date(lastWorkoutDate)
-        val lastDay = lastCal.get(java.util.Calendar.DAY_OF_YEAR)
-        val lastYear = lastCal.get(java.util.Calendar.YEAR)
+        lastCal.timeInMillis = lastWorkoutTimestamp
+        val lastWorkoutDay = lastCal.get(java.util.Calendar.DAY_OF_YEAR)
+        val lastWorkoutYear = lastCal.get(java.util.Calendar.YEAR)
         
         // Streak ist 0 wenn letztes Training nicht heute oder gestern war
         val yesterday = if (today == 1) 365 else today - 1
         val yesterdayYear = if (today == 1) todayYear - 1 else todayYear
-        val isTodayOrYesterday = (lastDay == today && lastYear == todayYear) ||
-            (lastDay == yesterday && lastYear == yesterdayYear)
+        val isTodayOrYesterday = (lastWorkoutDay == today && lastWorkoutYear == todayYear) ||
+            (lastWorkoutDay == yesterday && lastWorkoutYear == yesterdayYear)
         if (!isTodayOrYesterday) return 0
         
         // Streak von letztem Trainingstag rückwärts zählen
         val sortedDays = workoutHistory
             .map { date ->
                 val cal = java.util.Calendar.getInstance()
-                cal.time = java.util.Date(date)
+                cal.timeInMillis = date
                 cal.get(java.util.Calendar.DAY_OF_YEAR) to cal.get(java.util.Calendar.YEAR)
             }
             .distinct()
             .sortedBy { it.second * 1000 + it.first }
         
         var streak = 0
-        var lastDay: Int? = null
-        var lastYear: Int? = null
+        var prevDay: Int? = null
+        var prevYear: Int? = null
         for ((day, year) in sortedDays.reversed()) {
-            if (lastDay == null) {
+            if (prevDay == null) {
                 streak = 1
-                lastDay = day
-                lastYear = year
+                prevDay = day
+                prevYear = year
             } else {
-                val expectedPrevDay = if (lastDay == 1) 365 else lastDay - 1
-                val expectedPrevYear = if (lastDay == 1) lastYear!! - 1 else lastYear
+                val expectedPrevDay = if (prevDay == 1) 365 else prevDay - 1
+                val expectedPrevYear = if (prevDay == 1) prevYear!! - 1 else prevYear
                 if (day == expectedPrevDay && year == expectedPrevYear) {
                     streak++
-                    lastDay = day
-                    lastYear = year
+                    prevDay = day
+                    prevYear = year
                 } else {
                     break
                 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -2411,10 +2412,12 @@ fun ProgressChart(
         }
         
         // Data Points
-        val timeRange = (data.last().first() - data.first().first()).toFloat()
+        val firstTime = data.first().first
+        val lastTime = data.last().first
+        val timeRange = (lastTime - firstTime).toFloat()
         val safeTimeRange = if (timeRange > 0) timeRange else 1f
         val points = data.map { (timestamp, weight) ->
-            val x = padding + chartWidth * (timestamp - data.first().first).toFloat() / safeTimeRange
+            val x = padding + chartWidth * (timestamp - firstTime).toFloat() / safeTimeRange
             val y = padding + chartHeight * (1f - (weight - minWeight) / weightRange)
             androidx.compose.ui.geometry.Offset(x, y)
         }
@@ -2446,7 +2449,7 @@ fun ProgressChart(
         
         // Min/Max Labels
         val paint = android.graphics.Paint().apply {
-            color = android.graphics.Color.GRAY
+            setColor(android.graphics.Color.GRAY)
             textSize = 22f
             textAlign = android.graphics.Paint.Align.LEFT
         }
