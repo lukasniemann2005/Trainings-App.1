@@ -29,7 +29,8 @@ data class Exercise(
     val description: String = "",
     val primaryMuscles: List<String> = emptyList(),
     val secondaryMuscles: List<String> = emptyList(),
-    val instructions: List<String> = emptyList()
+    val instructions: List<String> = emptyList(),
+    val isCustom: Boolean = false
 )
 
 // === SATZ-TYPEN ===
@@ -520,6 +521,333 @@ object ExerciseLibrary {
                 "Unterer Rücken am Boden halten (nicht abheben!)",
                 "Kontrolliert absenken ohne Schwung"
             )
+        ),
+        
+        // ============ ZUSÄTZLICHE ÜBUNGEN ============
+        // Brust (weitere)
+        Exercise(
+            id = "decline_press", name = "Negative Bankdrücken", muscleGroup = MuscleGroup.BRUST,
+            primaryMuscles = listOf("Untere Brust", "Trizeps"),
+            secondaryMuscles = listOf("Vorderdelta"),
+            instructions = listOf("Bank negativ positionieren", "Hantel kontrolliert absenken", "Kraftvoll nach oben drücken")
+        ),
+        Exercise(
+            id = "cable_fly", name = "Kabel-Butterfly", muscleGroup = MuscleGroup.BRUST,
+            primaryMuscles = listOf("Brust"),
+            secondaryMuscles = listOf("Vorderdelta"),
+            instructions = listOf("An Kabelmaschine stehen", "Arme langsam zusammenführen", "Brust spannen")
+        ),
+        Exercise(
+            id = "diamond_pushup", name = "Diamond Liegestütz", muscleGroup = MuscleGroup.BRUST,
+            primaryMuscles = listOf("Innere Brust", "Trizeps"),
+            secondaryMuscles = listOf("Schultern"),
+            instructions = listOf("Hände eng zusammen (Diamond-Form)", "Kontrolliert absenken", "Nach oben drücken")
+        ),
+        Exercise(
+            id = "pec_deck", name = "Pec Deck", muscleGroup = MuscleGroup.BRUST,
+            primaryMuscles = listOf("Brust"),
+            secondaryMuscles = listOf("Vorderdelta"),
+            instructions = listOf("An Pec-Deck Maschine", "Arme zusammenführen", "Kontrolliert öffnen")
+        ),
+        
+        // Rücken (weitere)
+        Exercise(
+            id = "seated_row", name = "Sitzendes Rudern", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Mittlerer Rücken)", "Bizeps"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("An Ruderm Maschine sitzen", "Griff zum Bauch ziehen", "Schulterblätter zusammen")
+        ),
+        Exercise(
+            id = "single_arm_row", name = "Einarmiges Rudern", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Latissimus)"),
+            secondaryMuscles = listOf("Bizeps", "Unterarme"),
+            instructions = listOf("Eine Hand auf Bank, andere hält Hantel", "Hantel zur Hüfte ziehen", "Kontrolliert absenken")
+        ),
+        Exercise(
+            id = "straight_arm_pulldown", name = "Straight-Arm Latzug", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Latissimus)"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("An Kabelmaschine, Arme gestreckt", "Arme nach unten ziehen", "Lat spannen")
+        ),
+        Exercise(
+            id = "face_pull", name = "Face Pull", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Hinterdelta", "Mittlerer Rücken"),
+            secondaryMuscles = listOf("Trapezius", "Rotatorenmanschette"),
+            instructions = listOf("An Kabelmaschine (Gesichtshöhe)", "Seil zum Gesicht ziehen", "Schulterblätter zusammen")
+        ),
+        Exercise(
+            id = "hyperextension", name = "Rückenstrecker", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Erector spinae)", "Gesäß"),
+            secondaryMuscles = listOf("Beinbeuger"),
+            instructions = listOf("An Hyperextension Bank", "Oberkörper absenken", "Zurück nach oben heben")
+        ),
+        
+        // Beine (weitere)
+        Exercise(
+            id = "bulgarian_split_squat", name = "Bulgarische Kniebeuge", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Quadrizeps", "Gesäß"),
+            secondaryMuscles = listOf("Beinbeuger", "Waden"),
+            instructions = listOf("Hinteren Fuß auf Bank", "Vorderes Bein beugen", "Kontrolliert absenken")
+        ),
+        Exercise(
+            id = "step_up", name = "Step-Ups", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Quadrizeps", "Gesäß"),
+            secondaryMuscles = listOf("Waden", "Bauch"),
+            instructions = listOf("Auf erhöhte Plattform treten", "Kniebeuge auf Plattform", "Kontrolliert zurück")
+        ),
+        Exercise(
+            id = "hack_squat", name = "Hack-Kniebeuge", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Quadrizeps", "Gesäß"),
+            secondaryMuscles = listOf("Beinbeuger", "Waden"),
+            instructions = listOf("An Hack-Squat Maschine", "Rücken an Lehne", "Kniebeuge ausführen")
+        ),
+        Exercise(
+            id = "sumo_squat", name = "Sumo-Kniebeuge", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Innerer Oberschenkel", "Gesäß", "Quadrizeps"),
+            secondaryMuscles = listOf("Beinbeuger"),
+            instructions = listOf("Füße weit apart, Zehen nach außen", "Tief beugen", "Kraftvoll nach oben")
+        ),
+        Exercise(
+            id = "wall_sit", name = "Wandsitz", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Quadrizeps"),
+            secondaryMuscles = listOf("Gesäß"),
+            instructions = listOf("Rücken an Wand, 90° Knie", "Position halten", "Gleichmäßig atmen")
+        ),
+        Exercise(
+            id = "seated_calf_raise", name = "Sitzendes Wadenheben", muscleGroup = MuscleGroup.WAENDE,
+            primaryMuscles = listOf("Waden (Soleus)"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("An Wadenmaschine sitzen", "Fersen heben", "Kontrolliert absenken")
+        ),
+        
+        // Schultern (weitere)
+        Exercise(
+            id = "arnold_press", name = "Arnold Press", muscleGroup = MuscleGroup.SCHULTERN,
+            primaryMuscles = listOf("Schultern (Alle Köpfe)", "Trizeps"),
+            secondaryMuscles = listOf("Obere Brust"),
+            instructions = listOf("Hanteln vor Brust, Handflächen zu Körper", "Über Kopf drehen und drücken", "Kontrolliert zurück")
+        ),
+        Exercise(
+            id = "rear_delt_fly", name = "Rear Delt Fly", muscleGroup = MuscleGroup.SCHULTERN,
+            primaryMuscles = listOf("Hinterdelta"),
+            secondaryMuscles = listOf("Mittlerer Rücken"),
+            instructions = listOf("Vorüberbeugen, Hanteln hängen", "Arme seitlich öffnen", "Hinterdelta spannen")
+        ),
+        Exercise(
+            id = "upright_row", name = "Upright Row", muscleGroup = MuscleGroup.SCHULTERN,
+            primaryMuscles = listOf("Schultern (Seitlicher Delta)", "Trapezius"),
+            secondaryMuscles = listOf("Bizeps"),
+            instructions = listOf("Stange vor Oberschenkeln", "Zur Kinne ziehen", "Ellenbogen hoch, nicht seitlich")
+        ),
+        
+        // Arme (weitere)
+        Exercise(
+            id = "incline_curl", name = "Schrägbank Bizepscurls", muscleGroup = MuscleGroup.ARME,
+            primaryMuscles = listOf("Bizeps"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("Auf Schrägbank sitzen (80°)", "Arme hängen lassen", "Curls ausführen")
+        ),
+        Exercise(
+            id = "concentration_curl", name = "Konzentrations-Curls", muscleGroup = MuscleGroup.ARME,
+            primaryMuscles = listOf("Bizeps"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("Sitzen, Ellbogen am Innenseite Oberschenkel", "Hantel zur Schulter curlen", "Langsam absenken")
+        ),
+        Exercise(
+            id = "overhead_tricep_extension", name = "Trizepsstrecken über Kopf", muscleGroup = MuscleGroup.ARME,
+            primaryMuscles = listOf("Trizeps (Langer Kopf)"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("Hantel über Kopf halten", "Unterarme hinter Kopf beugen", "Arme strecken")
+        ),
+        Exercise(
+            id = "close_grip_bench", name = "Close-Grip Bankdrücken", muscleGroup = MuscleGroup.ARME,
+            primaryMuscles = listOf("Trizeps"),
+            secondaryMuscles = listOf("Innere Brust", "Vorderdelta"),
+            instructions = listOf("Griff schmal (schulterbreit)", "Kontrolliert absenken", "Nach oben drücken")
+        ),
+        
+        // Bauch (weitere)
+        Exercise(
+            id = "mountain_climbers", name = "Mountain Climbers", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Bauch (Gesamter Core)"),
+            secondaryMuscles = listOf("Schultern", "Quadrizeps", "Hüftbeuger"),
+            instructions = listOf("In Plank-Position", "Knie abwechselnd zur Brust ziehen", "Tempo halten")
+        ),
+        Exercise(
+            id = "bicycle_crunch", name = "Fahrrad-Crunches", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Schräge Bauchmuskeln", "Gerader Bauchmuskel"),
+            secondaryMuscles = listOf("Hüftbeuger"),
+            instructions = listOf("Auf Rücken liegen, Hände hinter Kopf", "Ellenbogen zum gegenüberliegenden Knie", "Wechseln, kontrolliert")
+        ),
+        Exercise(
+            id = "side_plank", name = "Seitenplank", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Schräge Bauchmuskeln"),
+            secondaryMuscles = listOf("Gesäß", "Schultern"),
+            instructions = listOf("Auf Seite legen, Unterarm abstützen", "Körper in Gerade heben", "Position halten")
+        ),
+        Exercise(
+            id = "reverse_crunch", name = "Reverse Crunches", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Unterer Bauch"),
+            secondaryMuscles = listOf("Hüftbeuger"),
+            instructions = listOf("Auf Rücken liegen, Knie gebeugt", "Becken nach oben rollen", "Kontrolliert absenken")
+        ),
+        Exercise(
+            id = "hanging_leg_raise", name = "Hängendes Beinheben", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Unterer Bauch", "Hüftbeuger"),
+            secondaryMuscles = listOf("Unterarme", "Gerader Bauchmuskel"),
+            instructions = listOf("An Klimmzugstange hängen", "Beine gestreckt anheben", "Kontrolliert absenken")
+        ),
+        
+        // Zusätzliche Rücken/Brust Kombi
+        Exercise(
+            id = "inverted_row", name = "Inverted Rows", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Mittlerer Rücken)", "Bizeps"),
+            secondaryMuscles = listOf("Unterarme", "Bauch"),
+            instructions = listOf("Unter Stange legen, Griff über Kopf", "Körper zur Stange ziehen", "Kontrolliert absenken")
+        ),
+        Exercise(
+            id = "wide_grip_pullup", name = "Breitgriff-Klimmzug", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Latissimus)", "Bizeps"),
+            secondaryMuscles = listOf("Unterarme", "Schultern"),
+            instructions = listOf("Breitgriff an Stange", "Kinn über Stange ziehen", "Kontrolliert absenken")
+        ),
+        Exercise(
+            id = "chin_up", name = "Chin-Ups", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Bizeps", "Rücken (Latissimus)"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("Untergriff an Stange", "Kinn über Stange", "Kontrolliert absenken")
+        ),
+        
+        // Zusätzliche Beine
+        Exercise(
+            id = "romanian_deadlift", name = "Rumänisches Kreuzheben", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Beinbeuger", "Gesäß"),
+            secondaryMuscles = listOf("Unterer Rücken", "Unterarme"),
+            instructions = listOf("Stange vor Oberschenkeln", "Hüfte nach hinten schieben", "Stange nah am Körper absenken")
+        ),
+        Exercise(
+            id = "glute_bridge", name = "Glute Bridge", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Gesäß"),
+            secondaryMuscles = listOf("Beinbeuger", "Unterer Rücken"),
+            instructions = listOf("Auf Rücken, Füße am Boden", "Becken nach oben heben", "Gesäß spannen oben")
+        ),
+        Exercise(
+            id = "hip_thrust", name = "Hip Thrust", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Gesäß"),
+            secondaryMuscles = listOf("Beinbeuger", "Unterer Rücken"),
+            instructions = listOf("Schultern auf Bank, Hantel auf Hüfte", "Becken nach oben schieben", "Gesäß maximal spannen")
+        ),
+        
+        // Zusätzliche Schultern/Arme
+        Exercise(
+            id = "face_pull_shoulder", name = "Face Pull (Schulter)", muscleGroup = MuscleGroup.SCHULTERN,
+            primaryMuscles = listOf("Hinterdelta", "Rotatorenmanschette"),
+            secondaryMuscles = listOf("Trapezius", "Mittlerer Rücken"),
+            instructions = listOf("An Kabelmaschine", "Seil zum Stirn ziehen", "Schulterblätter zusammen")
+        ),
+        Exercise(
+            id = "hammer_strength_curl", name = "Hammer-Strength Curls", muscleGroup = MuscleGroup.ARME,
+            primaryMuscles = listOf("Bizeps", "Brachialis"),
+            secondaryMuscles = listOf("Unterarme"),
+            instructions = listOf("An Hammer-Strength Maschine", "Neutraler Griff", "Curls ausführen")
+        ),
+        
+        // Zusätzliche Bauch/Core
+        Exercise(
+            id = "dead_bug", name = "Dead Bug", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Gerader Bauchmuskel", "Tiefe Core-Muskulatur"),
+            secondaryMuscles = listOf("Hüftbeuger"),
+            instructions = listOf("Auf Rücken, Arme/Beine in der Luft", "Gegenüberliegenden Arm/Bein strecken", "Rücken am Boden halten")
+        ),
+        Exercise(
+            id = "bird_dog", name = "Bird Dog", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Tiefe Core-Muskulatur", "Rücken (Erector spinae)"),
+            secondaryMuscles = listOf("Gesäß", "Schultern"),
+            instructions = listOf("In Vierfüßlerstand", "Gegenüberliegenden Arm/Bein strecken", "Rücken gerade halten")
+        ),
+        
+        // Zusätzliche Ganzkörper
+        Exercise(
+            id = "burpees", name = "Burpees", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Gesamter Core", "Brust", "Schultern", "Beine"),
+            secondaryMuscles = listOf("Trizeps", "Quadrizeps"),
+            instructions = listOf("Aus Stehen in Plank fallen", "Liegestütz optional", "Zurück in Sprung")
+        ),
+        Exercise(
+            id = "kettlebell_swing", name = "Kettlebell Swing", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Gesäß", "Beinbeuger", "Rücken"),
+            secondaryMuscles = listOf("Core", "Schultern", "Unterarme"),
+            instructions = listOf("Kettlebell zwischen den Beinen", "Hüfte nach hinten schwenken", "Kraftvoll nach vorne schwingen")
+        ),
+        
+        // Mehr Brust-Varianten
+        Exercise(
+            id = "low_cable_fly", name = "Low Cable Fly", muscleGroup = MuscleGroup.BRUST,
+            primaryMuscles = listOf("Untere Brust"),
+            secondaryMuscles = listOf("Vorderdelta"),
+            instructions = listOf("An niedriger Kabelmaschine", "Arme von unten zusammenführen", "Brust spannen")
+        ),
+        Exercise(
+            id = "machine_chest_press", name = "Brustpresse (Maschine)", muscleGroup = MuscleGroup.BRUST,
+            primaryMuscles = listOf("Brust", "Trizeps"),
+            secondaryMuscles = listOf("Vorderdelta"),
+            instructions = listOf("An Brustpresse sitzen", "Griffe nach vorne drücken", "Kontrolliert zurück")
+        ),
+        
+        // Mehr Rücken-Varianten
+        Exercise(
+            id = "chest_supported_row", name = "Brustgestütztes Rudern", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Mittlerer Rücken)"),
+            secondaryMuscles = listOf("Bizeps", "Hinterdelta"),
+            instructions = listOf("Brust an Maschinen-Lehne", "Griff zum Bauch ziehen", "Schulterblätter zusammen")
+        ),
+        Exercise(
+            id = "t_bar_row", name = "T-Bar Rudern", muscleGroup = MuscleGroup.RUECKEN,
+            primaryMuscles = listOf("Rücken (Mittlerer Rücken)", "Latissimus"),
+            secondaryMuscles = listOf("Bizeps", "Unterer Rücken"),
+            instructions = listOf("An T-Bar Maschine", "Griff zum Bauch ziehen", "Rücken gerade")
+        ),
+        
+        // Mehr Beine-Varianten
+        Exercise(
+            id = "smith_squat", name = "Smith-Kniebeuge", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Quadrizeps", "Gesäß"),
+            secondaryMuscles = listOf("Beinbeuger", "Waden"),
+            instructions = listOf("An Smith-Maschine", "Stange auf Rücken", "Kniebeuge ausführen")
+        ),
+        Exercise(
+            id = "front_foot_elevated_split_squat", name = "Vorderfuß-erhöht Split Squat", muscleGroup = MuscleGroup.BEINE,
+            primaryMuscles = listOf("Quadrizeps"),
+            secondaryMuscles = listOf("Gesäß", "Waden"),
+            instructions = listOf("Vorderen Fuß auf Erhöhung", "Hinteres Bein beugen", "Kontrolliert absenken")
+        ),
+        
+        // Mehr Core
+        Exercise(
+            id = "hollow_hold", name = "Hollow Hold", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Gerader Bauchmuskel"),
+            secondaryMuscles = listOf("Hüftbeuger", "Unterer Rücken"),
+            instructions = listOf("Auf Rücken, Arme/Beine gestreckt", "Niedrig über Boden schweben", "Position halten")
+        ),
+        Exercise(
+            id = "v_up", name = "V-Ups", muscleGroup = MuscleGroup.BAUCH,
+            primaryMuscles = listOf("Gerader Bauchmuskel", "Hüftbeuger"),
+            secondaryMuscles = listOf("Unterer Rücken"),
+            instructions = listOf("Auf Rücken, Arme über Kopf", "Gleichzeitig Arme+Beine heben (V-Form)", "Kontrolliert absenken")
+        ),
+        
+        // Zusätzliche Schultern
+        Exercise(
+            id = "cable_lateral_raise", name = "Kabel-Seitheben", muscleGroup = MuscleGroup.SCHULTERN,
+            primaryMuscles = listOf("Seitlicher Delta"),
+            secondaryMuscles = listOf("Trapezius"),
+            instructions = listOf("An Kabelmaschine (seitlich)", "Arm seitlich heben", "Kontrolliert absenken")
+        ),
+        Exercise(
+            id = "behind_neck_press", name = "Nackendrücken", muscleGroup = MuscleGroup.SCHULTERN,
+            primaryMuscles = listOf("Schultern (Hinterer Delta)", "Trizeps"),
+            secondaryMuscles = listOf("Obere Brust"),
+            instructions = listOf("Stange hinter Nacken", "Nach oben drücken", "Kontrolliert absenken")
         )
     )
     

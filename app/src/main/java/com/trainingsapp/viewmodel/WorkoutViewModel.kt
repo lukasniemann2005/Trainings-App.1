@@ -33,6 +33,9 @@ class WorkoutViewModel : ViewModel() {
     var routines by mutableStateOf<List<WorkoutRoutine>>(emptyList())
         private set
     
+    var customExercises by mutableStateOf<List<Exercise>>(emptyList())
+        private set
+    
     // === CACHED WERTE ===
     private var cachedExercisesInSession by mutableStateOf<Map<String, Int>>(emptyMap())
     private var cachedLastWeights by mutableStateOf<Map<String, Float>>(emptyMap())
@@ -148,7 +151,9 @@ class WorkoutViewModel : ViewModel() {
         showAddExerciseDialog = false
     }
     
-    fun getExercise(exerciseId: String): Exercise? = ExerciseLibrary.getExercise(exerciseId)
+    fun getExercise(exerciseId: String): Exercise? {
+        return ExerciseLibrary.getExercise(exerciseId) ?: customExercises.find { it.id == exerciseId }
+    }
     
     fun getLastWeight(exerciseId: String): Float = cachedLastWeights[exerciseId] ?: 0f
     
@@ -202,6 +207,89 @@ class WorkoutViewModel : ViewModel() {
                 day.toLong() * WorkoutDefaults.MILLIS_PER_MINUTE to maxWeight
             }
             .sortedBy { it.first }
+    }
+    
+    // === CUSTOM EXERCISES ===
+    fun addCustomExercise(exercise: Exercise) {
+        customExercises = customExercises + exercise.copy(isCustom = true)
+    }
+    
+    fun deleteCustomExercise(exerciseId: String) {
+        customExercises = customExercises.filter { it.id != exerciseId }
+    }
+    
+    fun getAllExercises(): List<Exercise> {
+        return ExerciseLibrary.exercises + customExercises
+    }
+    
+    // === CSV EXPORT ===
+    fun exportHistoryToCsv(): String {
+        val sb = StringBuilder()
+        sb.append("Datum,Übung,Satz,Gewicht(kg),Wiederholungen,RPE,Satz-Typ,Notiz\n")
+        workoutHistory.sortedByDescending { it.date }.forEach { session ->
+            val dateStr = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.GERMANY)
+                .format(java.util.Date(session.date))
+            session.sets.forEach { set ->
+                val exerciseName = getExercise(set.exerciseId)?.name ?: set.exerciseId
+                sb.append("\"$dateStr\",\"$exerciseName\",${set.setNumber},${set.weight},${set.reps},${set.rpe},${set.setType.displayName},\"${set.note}\"\n")
+            }
+        }
+        return sb.toString()
+    }
+    
+    // === STREAKS ===
+    fun getCurrentStreak(): Int {
+        if (workoutHistory.isEmpty()) return 0
+        val sortedDates = workoutHistory.map { it.date }.sorted()
+        val calendar = java.util.Calendar.getInstance()
+        var streak = 0
+        var currentDate = calendar.get(java.util.Calendar.DAY_OF_YEAR)
+        val sortedDays = sortedDates.map { date ->
+            val cal = java.util.Calendar.getInstance()
+            cal.time = java.util.Date(date)
+            cal.get(java.util.Calendar.DAY_OF_YEAR) to cal.get(java.util.Calendar.YEAR)
+        }.distinct().sortedBy { it.second * 1000 + it.first }
+        
+        // Einfache Streak-Berechnung: aufeinanderfolgende Tage
+        var lastDay: Int? = null
+        var lastYear: Int? = null
+        for ((day, year) in sortedDays.reversed()) {
+            if (lastDay == null) {
+                streak = 1
+                lastDay = day
+                lastYear = year
+            } else {
+                val expectedPrevDay = if (lastDay == 1) 365 else lastDay - 1
+                val expectedPrevYear = if (lastDay == 1) lastYear!! - 1 else lastYear
+                if (day == expectedPrevDay && year == expectedPrevYear) {
+                    streak++
+                    lastDay = day
+                    lastYear = year
+                } else {
+                    break
+                }
+            }
+        }
+        return streak
+    }
+    
+    // === PLATE CALCULATOR ===
+    fun calculatePlates(totalWeight: Float, barWeight: Float = 20f): Map<Float, Int> {
+        val remaining = totalWeight - barWeight
+        if (remaining <= 0) return emptyMap()
+        
+        val plateSizes = listOf(25f, 20f, 15f, 10f, 5f, 2.5f, 1.25f)
+        val result = mutableMapOf<Float, Int>()
+        var remainingPerSide = remaining / 2
+        
+        for (plate in plateSizes) {
+            val count = (remainingPerSide / plate).toInt()
+            if (count > 0) {
+                result[plate] = count
+                remainingPerSide -= count * plate
+            }
+        }
+        return result
     }
     
     // === PRIVATE HELPERS ===

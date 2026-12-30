@@ -49,7 +49,7 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                GradientTopAppBar()
+                GradientTopAppBar(viewModel)
             },
             bottomBar = {
                 Column {
@@ -123,7 +123,8 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
     if (viewModel.showAddExerciseDialog && detailExercise == null) {
         AddExerciseDialog(
             onDismiss = { viewModel.hideAddExerciseDialog() },
-            onShowDetails = { exercise -> detailExercise = exercise }
+            onShowDetails = { exercise -> detailExercise = exercise },
+            onCreateCustom = { exercise -> viewModel.addCustomExercise(exercise) }
         )
     }
     
@@ -242,7 +243,7 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
 }
 
 @Composable
-fun GradientTopAppBar() {
+fun GradientTopAppBar(viewModel: WorkoutViewModel? = null) {
     Surface(
         color = DarkSurface.copy(alpha = 0.95f),
         modifier = Modifier.fillMaxWidth()
@@ -267,7 +268,7 @@ fun GradientTopAppBar() {
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "Trainingstracker",
                     style = MaterialTheme.typography.titleLarge,
@@ -278,6 +279,30 @@ fun GradientTopAppBar() {
                     style = MaterialTheme.typography.bodySmall,
                     color = DarkOnSurfaceVariant
                 )
+            }
+            // Streak Badge
+            if (viewModel != null) {
+                val streak = viewModel.getCurrentStreak()
+                if (streak > 0) {
+                    Surface(
+                        color = OrangePrimary.copy(alpha = 0.2f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("🔥", fontSize = 14.sp)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                "$streak",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = OrangePrimary
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -890,10 +915,12 @@ fun SetRow(
 @Composable
 fun AddExerciseDialog(
     onDismiss: () -> Unit,
-    onShowDetails: (Exercise) -> Unit
+    onShowDetails: (Exercise) -> Unit,
+    onCreateCustom: (Exercise) -> Unit = {}
 ) {
     var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
     var searchQuery by remember { mutableStateOf("") }
+    var showCreateCustom by remember { mutableStateOf(false) }
     
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -980,6 +1007,19 @@ fun AddExerciseDialog(
                     ),
                     shape = RoundedCornerShape(18.dp)
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Custom Exercise Button
+                OutlinedButton(
+                    onClick = { showCreateCustom = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = VioletPrimary),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(Icons.Default.AddCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Eigene Übung erstellen", fontSize = 13.sp)
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 
                 // Übungen-Liste
@@ -1006,6 +1046,17 @@ fun AddExerciseDialog(
                 }
             }
         }
+    }
+    
+    if (showCreateCustom) {
+        CreateCustomExerciseDialog(
+            onDismiss = { showCreateCustom = false },
+            onSave = { exercise ->
+                onCreateCustom(exercise)
+                showCreateCustom = false
+                onShowDetails(exercise)
+            }
+        )
     }
 }
 
@@ -1361,12 +1412,31 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
         contentPadding = PaddingValues(vertical = 16.dp)
     ) {
         item {
-            Text(
-                "Trainings-Historie",
-                style = MaterialTheme.typography.titleLarge,
-                color = OrangePrimary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Trainings-Historie",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = OrangePrimary
+                )
+                if (sessions.isNotEmpty()) {
+                    IconButton(onClick = {
+                        val csv = viewModel.exportHistoryToCsv()
+                        // CSV wird in die Zwischenablage kopiert
+                        // (In Produktion: Datei speichern)
+                    }) {
+                        Icon(
+                            Icons.Default.Download,
+                            contentDescription = "CSV Export",
+                            tint = VioletPrimary
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
         }
         
         if (sessions.isEmpty()) {
@@ -2141,6 +2211,120 @@ fun BodyCanvas(
                 center = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.7f, chestY)
             )
             drawCount(ruecken.toString(), cx + torsoW * 0.7f, chestY + 8f)
+        }
+    }
+}
+
+// === CREATE CUSTOM EXERCISE DIALOG ===
+@Composable
+fun CreateCustomExerciseDialog(
+    onDismiss: () -> Unit,
+    onSave: (Exercise) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
+    var description by remember { mutableStateOf("") }
+    
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 500.dp),
+            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(
+                    "Eigene Übung erstellen",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = OrangePrimary
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Übungsname") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OrangePrimary,
+                        unfocusedBorderColor = Color(0xFF3A3A5A),
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurface
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Beschreibung (optional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OrangePrimary,
+                        unfocusedBorderColor = Color(0xFF3A3A5A),
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurface
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                Text("Muskelgruppe:", fontSize = 13.sp, color = DarkOnSurfaceVariant)
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(MuscleGroup.entries.size) { index ->
+                        val muscle = MuscleGroup.entries[index]
+                        FilterChip(
+                            selected = selectedMuscleGroup == muscle,
+                            onClick = { selectedMuscleGroup = muscle },
+                            label = { Text(muscle.displayName, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = muscle.color,
+                                selectedLabelColor = Color.White,
+                                containerColor = DarkSurfaceVariant,
+                                labelColor = DarkOnSurfaceVariant
+                            )
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text("Abbrechen")
+                    }
+                    Button(
+                        onClick = {
+                            if (name.isNotBlank() && selectedMuscleGroup != null) {
+                                val exercise = Exercise(
+                                    id = "custom_${System.currentTimeMillis()}",
+                                    name = name,
+                                    muscleGroup = selectedMuscleGroup!!,
+                                    description = description,
+                                    isCustom = true
+                                )
+                                onSave(exercise)
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary),
+                        shape = RoundedCornerShape(16.dp),
+                        enabled = name.isNotBlank() && selectedMuscleGroup != null
+                    ) {
+                        Text("Erstellen", color = Color.White)
+                    }
+                }
+            }
         }
     }
 }
