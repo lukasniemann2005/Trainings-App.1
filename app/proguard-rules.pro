@@ -1,21 +1,40 @@
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep Compose runtime classes
+-keep class androidx.compose.** { *; }
+-keepclassmembers class androidx.compose.** { *; }
+-dontwarn androidx.compose.**
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep Material3 classes
+-keep class androidx.compose.material3.** { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Kotlin Metadata für Data Classes
+-keepclassmembers class ** {
+    @androidx.compose.runtime.Composable <methods>;
+}
+
+# Keep ViewModel
+-keep class androidx.lifecycle.** { *; }
+
+# Keep data classes (werden per Reflection serialisiert)
+-keepclassmembers class com.trainingsapp.data.** {
+    <fields>;
+    <methods>;
+}
+
+# Keep enum classes
+-keepclassmembers enum ** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# General Android Keep Rules
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends android.app.Activity
+-keep public class * extends android.app.Application
+-keep public class * extends android.app.Service
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.content.ContentProvider
