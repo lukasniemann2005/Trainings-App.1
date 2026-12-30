@@ -875,11 +875,21 @@ fun ExerciseSelectionItem(exercise: Exercise, onClick: () -> Unit) {
                     )
                 }
             }
-            Icon(
-                Icons.Default.AddCircle,
-                contentDescription = null,
-                tint = OrangePrimary
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.Info,
+                    contentDescription = "Details ansehen",
+                    tint = VioletPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = DarkOnSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }
