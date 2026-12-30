@@ -2358,3 +2358,215 @@ fun BodyCanvas(
         }
     }
 }
+fun CreateCustomExerciseDialog(
+    onDismiss: () -> Unit,
+    onSave: (Exercise) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
+    var description by remember { mutableStateOf("") }
+    
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 500.dp),
+            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(
+                    "Eigene Übung erstellen",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = OrangePrimary
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Übungsname") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OrangePrimary,
+                        unfocusedBorderColor = Color(0xFF3A3A5A),
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurface
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Beschreibung (optional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OrangePrimary,
+                        unfocusedBorderColor = Color(0xFF3A3A5A),
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurface
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                Text("Muskelgruppe:", fontSize = 13.sp, color = DarkOnSurfaceVariant)
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(MuscleGroup.entries.size) { index ->
+                        val muscle = MuscleGroup.entries[index]
+                        FilterChip(
+                            selected = selectedMuscleGroup == muscle,
+                            onClick = { selectedMuscleGroup = muscle },
+                            label = { Text(muscle.displayName, fontSize = 12.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = muscle.color,
+                                selectedLabelColor = Color.White,
+                                containerColor = DarkSurfaceVariant,
+                                labelColor = DarkOnSurfaceVariant
+                            )
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text("Abbrechen")
+                    }
+                    Button(
+                        onClick = {
+                            if (name.isNotBlank() && selectedMuscleGroup != null) {
+                                val exercise = Exercise(
+                                    id = "custom_${System.currentTimeMillis()}",
+                                    name = name,
+                                    muscleGroup = selectedMuscleGroup!!,
+                                    description = description,
+                                    isCustom = true
+                                )
+                                onSave(exercise)
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary),
+                        shape = RoundedCornerShape(16.dp),
+                        enabled = name.isNotBlank() && selectedMuscleGroup != null
+                    ) {
+                        Text("Erstellen", color = Color.White)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// === PROGRESS CHART ===
+@Composable
+fun ProgressChart(
+    data: List<Pair<Long, Float>>,
+    color: Color,
+    modifier: Modifier = Modifier,
+    height: androidx.compose.ui.unit.Dp = 120.dp
+) {
+    if (data.size < 2) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(height),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "Nicht genug Daten für Chart",
+                fontSize = 12.sp,
+                color = DarkOnSurfaceVariant
+            )
+        }
+        return
+    }
+    
+    val minWeight = data.minOf { it.second }
+    val maxWeight = data.maxOf { it.second }
+    val weightRange = if (maxWeight > minWeight) maxWeight - minWeight else 1f
+    
+    Canvas(modifier = modifier.fillMaxWidth().height(height)) {
+        val padding = 16.dp.toPx()
+        val chartWidth = size.width - 2 * padding
+        val chartHeight = size.height - 2 * padding
+        
+        // Grid Lines
+        for (i in 0..3) {
+            val y = padding + chartHeight * i / 3
+            drawLine(
+                color = Color.Gray.copy(alpha = 0.2f),
+                start = androidx.compose.ui.geometry.Offset(padding, y),
+                end = androidx.compose.ui.geometry.Offset(size.width - padding, y),
+                strokeWidth = 1.dp.toPx()
+            )
+        }
+        
+        // Data Points
+        val firstTime = data.first().first
+        val lastTime = data.last().first
+        val timeRange = (lastTime - firstTime).toFloat()
+        val safeTimeRange = if (timeRange > 0) timeRange else 1f
+        val points = data.map { (timestamp, weight) ->
+            val x = padding + chartWidth * (timestamp - firstTime).toFloat() / safeTimeRange
+            val y = padding + chartHeight * (1f - (weight - minWeight) / weightRange)
+            androidx.compose.ui.geometry.Offset(x, y)
+        }
+        
+        // Line
+        for (i in 0 until points.size - 1) {
+            drawLine(
+                color = color,
+                start = points[i],
+                end = points[i + 1],
+                strokeWidth = 3.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+        
+        // Data Points (Dots)
+        points.forEach { point ->
+            drawCircle(
+                color = color,
+                radius = 5.dp.toPx(),
+                center = point
+            )
+            drawCircle(
+                color = DarkSurface,
+                radius = 2.dp.toPx(),
+                center = point
+            )
+        }
+        
+        // Min/Max Labels
+        val paint = android.graphics.Paint().apply {
+            setColor(android.graphics.Color.GRAY)
+            textSize = 22f
+            textAlign = android.graphics.Paint.Align.LEFT
+        }
+        drawContext.canvas.nativeCanvas.drawText(
+            "${"%.0f".format(maxWeight)} kg",
+            padding,
+            padding + 20f,
+            paint
+        )
+        drawContext.canvas.nativeCanvas.drawText(
+            "${"%.0f".format(minWeight)} kg",
+            padding,
+            size.height - padding,
+            paint
+        )
+    }
+}
