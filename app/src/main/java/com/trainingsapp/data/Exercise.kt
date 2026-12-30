@@ -32,6 +32,14 @@ data class Exercise(
     val instructions: List<String> = emptyList()
 )
 
+// === SATZ-TYPEN ===
+enum class SetType(val displayName: String, val color: Color) {
+    NORMAL("Normal", Color(0xFF9E9E9E)),
+    WARMUP("Warm-up", Color(0xFF4CAF50)),
+    DROP_SET("Drop Set", Color(0xFFFF9800)),
+    FAILURE("Failure", Color(0xFFF44336))
+}
+
 data class WorkoutSet(
     val id: String = java.util.UUID.randomUUID().toString(),
     val exerciseId: String,
@@ -41,6 +49,8 @@ data class WorkoutSet(
     val rpe: Int = WorkoutDefaults.DEFAULT_RPE,
     val restSeconds: Int = WorkoutDefaults.DEFAULT_REST_SECONDS,
     val isPersonalRecord: Boolean = false,
+    val setType: SetType = SetType.NORMAL,
+    val note: String = "",
     val timestamp: Long = System.currentTimeMillis()
 )
 

@@ -156,8 +156,8 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        // Muskelgruppen-Übersicht mit Progress Rings
-        MuscleMapCard(
+        // Körper-Heat Map
+        BodyHeatMap(
             muscleStats = viewModel.muscleGroupStats,
             modifier = Modifier
                 .fillMaxWidth()
@@ -217,7 +217,9 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                             },
                             onRemoveSet = { setId -> viewModel.removeSet(setId) },
                             onAddSet = { viewModel.addSet(exerciseId) },
-                            onStartRestTimer = { seconds -> viewModel.startRestTimer(seconds) }
+                            onStartRestTimer = { seconds -> viewModel.startRestTimer(seconds) },
+                            onUpdateSetType = { setId, type -> viewModel.updateSetType(setId, type) },
+                            onUpdateNote = { setId, note -> viewModel.updateSetNote(setId, note) }
                         )
                     }
                 }
@@ -574,7 +576,9 @@ fun ExerciseCard(
     onUpdateSet: (String, Float, Int, Int) -> Unit,
     onRemoveSet: (String) -> Unit,
     onAddSet: () -> Unit,
-    onStartRestTimer: (Int) -> Unit
+    onStartRestTimer: (Int) -> Unit,
+    onUpdateSetType: (String, SetType) -> Unit = { _, _ -> },
+    onUpdateNote: (String, String) -> Unit = { _, _ -> }
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -660,7 +664,9 @@ fun ExerciseCard(
                     set = set,
                     onUpdate = { weight, reps, rpe -> onUpdateSet(set.id, weight, reps, rpe) },
                     onRemove = { onRemoveSet(set.id) },
-                    onRestTimer = { onStartRestTimer(set.restSeconds) }
+                    onRestTimer = { onStartRestTimer(set.restSeconds) },
+                    onUpdateSetType = { type -> onUpdateSetType(set.id, type) },
+                    onUpdateNote = { note -> onUpdateNote(set.id, note) }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -689,123 +695,199 @@ fun SetRow(
     set: WorkoutSet,
     onUpdate: (Float, Int, Int) -> Unit,
     onRemove: () -> Unit,
-    onRestTimer: () -> Unit
+    onRestTimer: () -> Unit,
+    onUpdateSetType: (SetType) -> Unit = {},
+    onUpdateNote: (String) -> Unit = {}
 ) {
     var weight by remember(set.id) { mutableStateOf(if (set.weight > 0) set.weight.toInt().toString() else "") }
     var reps by remember(set.id) { mutableStateOf(set.reps.toString()) }
+    var showSetTypeMenu by remember { mutableStateOf(false) }
+    var showNoteField by remember { mutableStateOf(set.note.isNotEmpty()) }
+    var note by remember(set.id) { mutableStateOf(set.note) }
     
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        // Satz Nummer Badge
-        Surface(
-            color = OrangePrimary.copy(alpha = 0.15f),
-            shape = CircleShape,
-            modifier = Modifier.size(36.dp)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    set.setNumber.toString(),
-                    color = OrangePrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp
+            // Satz Nummer Badge mit Satz-Typ Farbe
+            Surface(
+                color = set.setType.color.copy(alpha = 0.2f),
+                shape = CircleShape,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clickable { showSetTypeMenu = true }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        set.setNumber.toString(),
+                        color = set.setType.color,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
+            
+            // Satz-Typ Dropdown
+            if (showSetTypeMenu) {
+                DropdownMenu(
+                    expanded = showSetTypeMenu,
+                    onDismissRequest = { showSetTypeMenu = false }
+                ) {
+                    SetType.entries.forEach { type ->
+                        DropdownMenuItem(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .background(type.color, CircleShape)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(type.displayName)
+                                }
+                            },
+                            onClick = {
+                                onUpdateSetType(type)
+                                showSetTypeMenu = false
+                            }
+                        )
+                    }
+                }
+            }
+            
+            // Gewicht Input
+            OutlinedTextField(
+                value = weight,
+                onValueChange = { newValue ->
+                    if (newValue.all { it.isDigit() || it == '.' }) {
+                        weight = newValue
+                        newValue.toFloatOrNull()?.let { w ->
+                            onUpdate(w, reps.toIntOrNull() ?: 10, set.rpe)
+                        }
+                    }
+                },
+                placeholder = { Text("kg", fontSize = 11.sp) },
+                modifier = Modifier.width(80.dp),
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = OrangePrimary,
+                    unfocusedBorderColor = Color(0xFF3A3A5A),
+                    focusedTextColor = DarkOnSurface,
+                    unfocusedTextColor = DarkOnSurface,
+                    cursorColor = OrangePrimary
+                ),
+                shape = RoundedCornerShape(18.dp)
+            )
+            
+            // Wiederholungen Input
+            OutlinedTextField(
+                value = reps,
+                onValueChange = { newValue ->
+                    if (newValue.all { it.isDigit() }) {
+                        reps = newValue
+                        newValue.toIntOrNull()?.let { r ->
+                            onUpdate(weight.toFloatOrNull() ?: 0f, r, set.rpe)
+                        }
+                    }
+                },
+                placeholder = { Text("Wdh", fontSize = 11.sp) },
+                modifier = Modifier.width(70.dp),
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = VioletPrimary,
+                    unfocusedBorderColor = Color(0xFF3A3A5A),
+                    focusedTextColor = DarkOnSurface,
+                    unfocusedTextColor = DarkOnSurface,
+                    cursorColor = VioletPrimary
+                ),
+                shape = RoundedCornerShape(18.dp)
+            )
+            
+            // PR Badge
+            if (set.isPersonalRecord) {
+                Icon(
+                    Icons.Default.Star,
+                    contentDescription = "Personal Record",
+                    tint = PRGold,
+                    modifier = Modifier.size(20.dp)
+                )
+            } else {
+                Spacer(modifier = Modifier.width(20.dp))
+            }
+            
+            // Notiz Button
+            IconButton(
+                onClick = { showNoteField = !showNoteField },
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    Icons.Default.Note,
+                    contentDescription = "Notiz",
+                    tint = if (showNoteField || set.note.isNotEmpty()) OrangePrimary else DarkOnSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            
+            // Rest Timer Button
+            IconButton(
+                onClick = onRestTimer,
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(VioletPrimary.copy(alpha = 0.15f), CircleShape)
+            ) {
+                Icon(
+                    Icons.Default.Timer,
+                    contentDescription = "Rest Timer",
+                    tint = VioletLight,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            
+            // Delete Button
+            IconButton(
+                onClick = onRemove,
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(ErrorRed.copy(alpha = 0.15f), CircleShape)
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Löschen",
+                    tint = ErrorRed,
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
         
-        // Gewicht Input
-        OutlinedTextField(
-            value = weight,
-            onValueChange = { newValue ->
-                if (newValue.all { it.isDigit() || it == '.' }) {
-                    weight = newValue
-                    newValue.toFloatOrNull()?.let { w ->
-                        onUpdate(w, reps.toIntOrNull() ?: 10, set.rpe)
-                    }
-                }
-            },
-            placeholder = { Text("kg", fontSize = 11.sp) },
-            modifier = Modifier.width(80.dp),
-            singleLine = true,
-            textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = OrangePrimary,
-                unfocusedBorderColor = Color(0xFF3A3A5A),
-                focusedTextColor = DarkOnSurface,
-                unfocusedTextColor = DarkOnSurface,
-                cursorColor = OrangePrimary
-            ),
-            shape = RoundedCornerShape(18.dp)
-        )
-        
-        // Wiederholungen Input
-        OutlinedTextField(
-            value = reps,
-            onValueChange = { newValue ->
-                if (newValue.all { it.isDigit() }) {
-                    reps = newValue
-                    newValue.toIntOrNull()?.let { r ->
-                        onUpdate(weight.toFloatOrNull() ?: 0f, r, set.rpe)
-                    }
-                }
-            },
-            placeholder = { Text("Wdh", fontSize = 11.sp) },
-            modifier = Modifier.width(70.dp),
-            singleLine = true,
-            textStyle = LocalTextStyle.current.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = VioletPrimary,
-                unfocusedBorderColor = Color(0xFF3A3A5A),
-                focusedTextColor = DarkOnSurface,
-                unfocusedTextColor = DarkOnSurface,
-                cursorColor = VioletPrimary
-            ),
-            shape = RoundedCornerShape(18.dp)
-        )
-        
-        // PR Badge
-        if (set.isPersonalRecord) {
-            Icon(
-                Icons.Default.Star,
-                contentDescription = "Personal Record",
-                tint = PRGold,
-                modifier = Modifier.size(20.dp)
-            )
-        } else {
-            Spacer(modifier = Modifier.width(20.dp))
-        }
-        
-        // Rest Timer Button
-        IconButton(
-            onClick = onRestTimer,
-            modifier = Modifier
-                .size(36.dp)
-                .background(VioletPrimary.copy(alpha = 0.15f), CircleShape)
-        ) {
-            Icon(
-                Icons.Default.Timer,
-                contentDescription = "Rest Timer",
-                tint = VioletLight,
-                modifier = Modifier.size(18.dp)
+        // Notiz-Feld (expandierbar)
+        if (showNoteField) {
+            Spacer(modifier = Modifier.height(4.dp))
+            OutlinedTextField(
+                value = note,
+                onValueChange = {
+                    note = it
+                    onUpdateNote(it)
+                },
+                placeholder = { Text("Notiz zu diesem Satz...", fontSize = 11.sp) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = OrangePrimary.copy(alpha = 0.5f),
+                    unfocusedBorderColor = Color(0xFF2A2A4A),
+                    focusedTextColor = DarkOnSurface,
+                    unfocusedTextColor = DarkOnSurfaceVariant,
+                    cursorColor = OrangePrimary
+                ),
+                shape = RoundedCornerShape(12.dp)
             )
         }
-        
-        // Delete Button
-        IconButton(
-            onClick = onRemove,
-            modifier = Modifier
-                .size(36.dp)
-                .background(ErrorRed.copy(alpha = 0.15f), CircleShape)
-        ) {
-            Icon(
-                Icons.Default.Close,
-                contentDescription = "Löschen",
-                tint = ErrorRed,
-                modifier = Modifier.size(18.dp)
-            )
-        }
+    }
+}
     }
 }
 
@@ -816,6 +898,7 @@ fun AddExerciseDialog(
     onShowDetails: (Exercise) -> Unit
 ) {
     var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
     
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -883,10 +966,35 @@ fun AddExerciseDialog(
                 HorizontalDivider(color = Color(0xFF2A2A4A))
                 Spacer(modifier = Modifier.height(8.dp))
                 
+                // Suchfeld
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Übung suchen...", fontSize = 13.sp) },
+                    leadingIcon = {
+                        Icon(Icons.Default.Search, contentDescription = null, tint = DarkOnSurfaceVariant, modifier = Modifier.size(20.dp))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OrangePrimary,
+                        unfocusedBorderColor = Color(0xFF3A3A5A),
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurface,
+                        cursorColor = OrangePrimary
+                    ),
+                    shape = RoundedCornerShape(18.dp)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                
                 // Übungen-Liste
-                val filteredExercises = remember(selectedMuscleGroup) {
+                val filteredExercises = remember(selectedMuscleGroup, searchQuery) {
                     ExerciseLibrary.exercises.filter { exercise ->
-                        selectedMuscleGroup == null || exercise.muscleGroup == selectedMuscleGroup
+                        val matchesGroup = selectedMuscleGroup == null || exercise.muscleGroup == selectedMuscleGroup
+                        val matchesSearch = searchQuery.isBlank() ||
+                            exercise.name.contains(searchQuery, ignoreCase = true) ||
+                            exercise.muscleGroup.displayName.contains(searchQuery, ignoreCase = true)
+                        matchesGroup && matchesSearch
                     }
                 }
                 
@@ -1752,4 +1860,345 @@ fun formatDate(timestamp: Long): String {
     val date = java.util.Date(timestamp)
     val formatter = java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.GERMANY)
     return formatter.format(date)
+}
+
+// === KÖRPER-HEAT MAP ===
+@Composable
+fun BodyHeatMap(
+    muscleStats: Map<MuscleGroup, Int>,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Körper-Heat Map",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = OrangePrimary
+                )
+                Icon(
+                    Icons.Default.Person,
+                    contentDescription = null,
+                    tint = VioletPrimary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            // Körper-Abbildung
+            BodyCanvas(
+                muscleStats = muscleStats,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(280.dp)
+            )
+            
+            Spacer(modifier = Modifier.height(8.dp))
+            
+            // Legende
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(MuscleGroup.entries.size) { index ->
+                    val muscle = MuscleGroup.entries[index]
+                    val count = muscleStats[muscle] ?: 0
+                    Surface(
+                        color = if (count > 0) muscle.color.copy(alpha = 0.2f) else Color.Gray.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .background(
+                                        if (count > 0) muscle.color else Color.Gray.copy(alpha = 0.3f),
+                                        CircleShape
+                                    )
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                muscle.displayName,
+                                fontSize = 10.sp,
+                                color = if (count > 0) DarkOnSurface else DarkOnSurfaceVariant
+                            )
+                            if (count > 0) {
+                                Spacer(modifier = Modifier.width(2.dp))
+                                Text(
+                                    count.toString(),
+                                    fontSize = 10.sp,
+                                    color = muscle.color,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BodyCanvas(
+    muscleStats: Map<MuscleGroup, Int>,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier) {
+        val canvasWidth = size.width
+        val canvasHeight = size.height
+        val centerX = canvasWidth / 2
+        
+        // Körper-Proportionen (stilisiert, Vorderansicht)
+        val headRadius = canvasWidth * 0.08f
+        val headY = canvasHeight * 0.08f
+        val shoulderY = canvasHeight * 0.22f
+        val chestY = canvasHeight * 0.32f
+        val waistY = canvasHeight * 0.48f
+        val hipY = canvasHeight * 0.58f
+        val kneeY = canvasHeight * 0.78f
+        val bodyWidth = canvasWidth * 0.28f
+        val shoulderWidth = canvasWidth * 0.36f
+        
+        // === KÖRPER-SILHOUETTE (dunkel) ===
+        // Kopf
+        drawCircle(
+            color = Color(0xFF2A2A4A),
+            radius = headRadius,
+            center = androidx.compose.ui.geometry.Offset(centerX, headY + headRadius)
+        )
+        
+        // Rumpf (Torso)
+        val torsoPath = androidx.compose.ui.graphics.Path().apply {
+            moveTo(centerX - shoulderWidth / 2, shoulderY)
+            lineTo(centerX + shoulderWidth / 2, shoulderY)
+            lineTo(centerX + bodyWidth / 2, waistY)
+            lineTo(centerX + bodyWidth / 2 * 0.8f, hipY)
+            lineTo(centerX - bodyWidth / 2 * 0.8f, hipY)
+            lineTo(centerX - bodyWidth / 2, waistY)
+            close()
+        }
+        drawPath(torsoPath, color = Color(0xFF2A2A4A))
+        
+        // Arme (links)
+        val leftArmPath = androidx.compose.ui.graphics.Path().apply {
+            moveTo(centerX - shoulderWidth / 2, shoulderY)
+            lineTo(centerX - shoulderWidth / 2 - canvasWidth * 0.06f, shoulderY + canvasHeight * 0.05f)
+            lineTo(centerX - shoulderWidth / 2 - canvasWidth * 0.04f, hipY - canvasHeight * 0.05f)
+            lineTo(centerX - shoulderWidth / 2 + canvasWidth * 0.02f, hipY - canvasHeight * 0.05f)
+            lineTo(centerX - shoulderWidth / 2 + canvasWidth * 0.02f, shoulderY + canvasHeight * 0.08f)
+            close()
+        }
+        drawPath(leftArmPath, color = Color(0xFF2A2A4A))
+        
+        // Arme (rechts)
+        val rightArmPath = androidx.compose.ui.graphics.Path().apply {
+            moveTo(centerX + shoulderWidth / 2, shoulderY)
+            lineTo(centerX + shoulderWidth / 2 + canvasWidth * 0.06f, shoulderY + canvasHeight * 0.05f)
+            lineTo(centerX + shoulderWidth / 2 + canvasWidth * 0.04f, hipY - canvasHeight * 0.05f)
+            lineTo(centerX + shoulderWidth / 2 - canvasWidth * 0.02f, hipY - canvasHeight * 0.05f)
+            lineTo(centerX + shoulderWidth / 2 - canvasWidth * 0.02f, shoulderY + canvasHeight * 0.08f)
+            close()
+        }
+        drawPath(rightArmPath, color = Color(0xFF2A2A4A))
+        
+        // Beine (links)
+        val leftLegPath = androidx.compose.ui.geometry.Offset(
+            centerX - bodyWidth * 0.3f, hipY
+        )
+        drawRoundRect(
+            color = Color(0xFF2A2A4A),
+            topLeft = leftLegPath,
+            size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.35f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+        )
+        
+        // Beine (rechts)
+        val rightLegPath = androidx.compose.ui.geometry.Offset(
+            centerX + bodyWidth * 0.02f, hipY
+        )
+        drawRoundRect(
+            color = Color(0xFF2A2A4A),
+            topLeft = rightLegPath,
+            size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.35f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+        )
+        
+        // === MUSKELGRUPPEN-HIGHLIGHTS ===
+        
+        // BRUST (oberer Rumpf)
+        val brustCount = muscleStats[MuscleGroup.BRUST] ?: 0
+        if (brustCount > 0) {
+            drawRoundRect(
+                color = MuscleBrust.copy(alpha = 0.7f),
+                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.4f, chestY - canvasHeight * 0.04f),
+                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.8f, canvasHeight * 0.1f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                brustCount.toString(),
+                centerX,
+                chestY + canvasHeight * 0.01f,
+                android.graphics.Paint().apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 28f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    isFakeBoldText = true
+                }
+            )
+        }
+        
+        // BAUCH (mittlerer Rumpf)
+        val bauchCount = muscleStats[MuscleGroup.BAUCH] ?: 0
+        if (bauchCount > 0) {
+            drawRoundRect(
+                color = MuscleBauch.copy(alpha = 0.7f),
+                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.3f, waistY - canvasHeight * 0.02f),
+                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.6f, canvasHeight * 0.1f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                bauchCount.toString(),
+                centerX,
+                waistY + canvasHeight * 0.03f,
+                android.graphics.Paint().apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 28f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    isFakeBoldText = true
+                }
+            )
+        }
+        
+        // SCHULTERN (Schulterbereich links+rechts)
+        val schulterCount = muscleStats[MuscleGroup.SCHULTERN] ?: 0
+        if (schulterCount > 0) {
+            val shoulderColor = MuscleSchultern.copy(alpha = 0.7f)
+            // Links
+            drawCircle(
+                color = shoulderColor,
+                radius = canvasWidth * 0.05f,
+                center = androidx.compose.ui.geometry.Offset(centerX - shoulderWidth / 2, shoulderY)
+            )
+            // Rechts
+            drawCircle(
+                color = shoulderColor,
+                radius = canvasWidth * 0.05f,
+                center = androidx.compose.ui.geometry.Offset(centerX + shoulderWidth / 2, shoulderY)
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                schulterCount.toString(),
+                centerX,
+                shoulderY + canvasHeight * 0.02f,
+                android.graphics.Paint().apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 24f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    isFakeBoldText = true
+                }
+            )
+        }
+        
+        // ARME (beide Armbereiche)
+        val armeCount = muscleStats[MuscleGroup.ARME] ?: 0
+        if (armeCount > 0) {
+            val armColor = MuscleArme.copy(alpha = 0.7f)
+            // Linker Arm
+            drawRoundRect(
+                color = armColor,
+                topLeft = androidx.compose.ui.geometry.Offset(centerX - shoulderWidth / 2 - canvasWidth * 0.04f, shoulderY + canvasHeight * 0.08f),
+                size = androidx.compose.ui.geometry.Size(canvasWidth * 0.05f, canvasHeight * 0.2f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            )
+            // Rechter Arm
+            drawRoundRect(
+                color = armColor,
+                topLeft = androidx.compose.ui.geometry.Offset(centerX + shoulderWidth / 2 - canvasWidth * 0.01f, shoulderY + canvasHeight * 0.08f),
+                size = androidx.compose.ui.geometry.Size(canvasWidth * 0.05f, canvasHeight * 0.2f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            )
+        }
+        
+        // BEINE (beide Beinbereiche)
+        val beineCount = muscleStats[MuscleGroup.BEINE] ?: 0
+        if (beineCount > 0) {
+            val beinColor = MuscleBeine.copy(alpha = 0.7f)
+            // Linkes Bein
+            drawRoundRect(
+                color = beinColor,
+                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.3f, hipY + canvasHeight * 0.05f),
+                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.25f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            )
+            // Rechtes Bein
+            drawRoundRect(
+                color = beinColor,
+                topLeft = androidx.compose.ui.geometry.Offset(centerX + bodyWidth * 0.02f, hipY + canvasHeight * 0.05f),
+                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.25f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                beineCount.toString(),
+                centerX,
+                hipY + canvasHeight * 0.18f,
+                android.graphics.Paint().apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 28f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    isFakeBoldText = true
+                }
+            )
+        }
+        
+        // WADEN (untere Beine)
+        val wadenCount = muscleStats[MuscleGroup.WAENDE] ?: 0
+        if (wadenCount > 0) {
+            val wadenColor = MuscleWaden.copy(alpha = 0.7f)
+            drawRoundRect(
+                color = wadenColor,
+                topLeft = androidx.compose.ui.geometry.Offset(centerX - bodyWidth * 0.3f, hipY + canvasHeight * 0.28f),
+                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.07f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            )
+            drawRoundRect(
+                color = wadenColor,
+                topLeft = androidx.compose.ui.geometry.Offset(centerX + bodyWidth * 0.02f, hipY + canvasHeight * 0.28f),
+                size = androidx.compose.ui.geometry.Size(bodyWidth * 0.28f, canvasHeight * 0.07f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            )
+        }
+        
+        // RÜCKEN (als seitlicher Indikator - da Vorderansicht, zeigen wir ihn als Pfeil)
+        val rueckenCount = muscleStats[MuscleGroup.RUECKEN] ?: 0
+        if (rueckenCount > 0) {
+            // Rücken wird als seitlicher Glow dargestellt
+            drawCircle(
+                color = MuscleRuecken.copy(alpha = 0.5f),
+                radius = canvasWidth * 0.04f,
+                center = androidx.compose.ui.geometry.Offset(centerX + bodyWidth * 0.6f, chestY)
+            )
+            drawContext.canvas.nativeCanvas.drawText(
+                rueckenCount.toString(),
+                centerX + bodyWidth * 0.6f,
+                chestY + 8f,
+                android.graphics.Paint().apply {
+                    color = android.graphics.Color.WHITE
+                    textSize = 20f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    isFakeBoldText = true
+                }
+            )
+        }
+    }
 }

@@ -77,6 +77,26 @@ class WorkoutViewModel : ViewModel() {
         }, recalculateCaches = false)
     }
     
+    fun updateSetType(setId: String, setType: SetType) {
+        updateSession({ session ->
+            session.copy(
+                sets = session.sets.map { set ->
+                    if (set.id == setId) set.copy(setType = setType) else set
+                }
+            )
+        }, recalculateCaches = false)
+    }
+    
+    fun updateSetNote(setId: String, note: String) {
+        updateSession({ session ->
+            session.copy(
+                sets = session.sets.map { set ->
+                    if (set.id == setId) set.copy(note = note) else set
+                }
+            )
+        }, recalculateCaches = false)
+    }
+    
     fun removeSet(setId: String) {
         updateSession({ it.copy(sets = it.sets.filter { set -> set.id != setId }) }, recalculateCaches = true)
     }
