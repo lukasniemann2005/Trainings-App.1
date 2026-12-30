@@ -2358,6 +2358,8 @@ fun BodyCanvas(
         }
     }
 }
+
+@Composable
 fun CreateCustomExerciseDialog(
     onDismiss: () -> Unit,
     onSave: (Exercise) -> Unit
