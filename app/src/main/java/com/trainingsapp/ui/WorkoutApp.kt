@@ -139,11 +139,26 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
         }
     }
 
-    // Dialog zum Hinzufügen von Übungen
-    if (viewModel.showAddExerciseDialog) {
+    // Dialog zum Hinzufügen von Übungen mit Detailansicht
+    var detailExercise by remember { mutableStateOf<Exercise?>(null) }
+    
+    if (viewModel.showAddExerciseDialog && detailExercise == null) {
         AddExerciseDialog(
             onDismiss = { viewModel.hideAddExerciseDialog() },
-            onSelect = { exercise -> viewModel.addExerciseToSession(exercise) }
+            onShowDetails = { exercise -> detailExercise = exercise }
+        )
+    }
+    
+    detailExercise?.let { exercise ->
+        ExerciseDetailDialog(
+            exercise = exercise,
+            onDismiss = { detailExercise = null },
+            onAddToWorkout = {
+                viewModel.addExerciseToSession(exercise)
+                detailExercise = null
+                viewModel.hideAddExerciseDialog()
+            },
+            onBack = { detailExercise = null }
         )
     }
 
@@ -727,7 +742,7 @@ fun SetRow(
 @Composable
 fun AddExerciseDialog(
     onDismiss: () -> Unit,
-    onSelect: (Exercise) -> Unit
+    onShowDetails: (Exercise) -> Unit
 ) {
     var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
     
@@ -811,7 +826,7 @@ fun AddExerciseDialog(
                     items(filteredExercises) { exercise ->
                         ExerciseSelectionItem(
                             exercise = exercise,
-                            onClick = { onSelect(exercise) }
+                            onClick = { onShowDetails(exercise) }
                         )
                     }
                 }
@@ -933,5 +948,205 @@ fun RestTimerOverlay(
                 }
             }
         }
+    }
+}
+
+// === EXERCISE DETAIL DIALOG ===
+@Composable
+fun ExerciseDetailDialog(
+    exercise: Exercise,
+    onDismiss: () -> Unit,
+    onAddToWorkout: () -> Unit,
+    onBack: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 700.dp),
+            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            shape = RoundedCornerShape(24.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                // Header mit Zurück-Button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Zurück", tint = DarkOnSurfaceVariant)
+                    }
+                    Text(
+                        exercise.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = OrangePrimary,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.width(48.dp))
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Muskelgruppen Badge
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        color = exercise.muscleGroup.color.copy(alpha = 0.2f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            exercise.muscleGroup.displayName,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            fontSize = 12.sp,
+                            color = exercise.muscleGroup.color,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = Color(0xFF2A2A4A))
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                // Scrollbarer Inhalt
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Primär beanspruchte Muskeln
+                    item {
+                        DetailSection(
+                            title = "Primär beansprucht",
+                            icon = Icons.Default.FitnessCenter,
+                            color = OrangePrimary
+                        ) {
+                            exercise.primaryMuscles.forEach { muscle ->
+                                MuscleTag(muscle, OrangePrimary)
+                            }
+                        }
+                    }
+                    
+                    // Sekundär beanspruchte Muskeln
+                    if (exercise.secondaryMuscles.isNotEmpty()) {
+                        item {
+                            DetailSection(
+                                title = "Sekundär beansprucht",
+                                icon = Icons.Default.Star,
+                                color = VioletPrimary
+                            ) {
+                                exercise.secondaryMuscles.forEach { muscle ->
+                                    MuscleTag(muscle, VioletPrimary)
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Ausführungsanleitung
+                    if (exercise.instructions.isNotEmpty()) {
+                        item {
+                            DetailSection(
+                                title = "Ausführung",
+                                icon = Icons.Default.List,
+                                color = OrangeLight
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    exercise.instructions.forEachIndexed { index, instruction ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.Top
+                                        ) {
+                                            Surface(
+                                                color = OrangePrimary.copy(alpha = 0.15f),
+                                                shape = CircleShape,
+                                                modifier = Modifier.size(24.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Text(
+                                                        "${index + 1}",
+                                                        color = OrangePrimary,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                }
+                                            }
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            Text(
+                                                instruction,
+                                                fontSize = 13.sp,
+                                                color = DarkOnSurface,
+                                                lineHeight = 18.sp,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                // Action Buttons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onBack,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkOnSurfaceVariant),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Zurück")
+                    }
+                    Button(
+                        onClick = onAddToWorkout,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Hinzufügen", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DetailSection(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    color: Color,
+    content: @Composable () -> Unit
+) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = color)
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        content()
+    }
+}
+
+@Composable
+fun MuscleTag(muscle: String, color: Color) {
+    Surface(
+        color = color.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.padding(end = 6.dp, bottom = 6.dp)
+    ) {
+        Text(
+            muscle,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            fontSize = 12.sp,
+            color = color,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
