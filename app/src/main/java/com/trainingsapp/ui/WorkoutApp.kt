@@ -1561,6 +1561,45 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
             Spacer(modifier = Modifier.height(8.dp))
         }
         
+        // Volume-Trend Chart
+        if (sessions.size >= 2) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = RoundedCornerShape(20.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "Volume-Trend",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = OrangePrimary
+                            )
+                            Icon(
+                                Icons.Default.TrendingUp,
+                                contentDescription = null,
+                                tint = VioletPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        ProgressChart(
+                            data = viewModel.getVolumeTrendData(limit = 20),
+                            color = VioletPrimary,
+                            height = 100.dp
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+        
         if (sessions.isEmpty()) {
             item {
                 Card(

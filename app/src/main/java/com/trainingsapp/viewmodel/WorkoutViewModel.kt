@@ -211,6 +211,16 @@ class WorkoutViewModel : ViewModel() {
             .sortedBy { it.first }
     }
     
+    // === VOLUME-TREND für Gesamtvolumen über Zeit ===
+    fun getVolumeTrendData(limit: Int = 20): List<Pair<Long, Float>> {
+        return workoutHistory
+            .sortedBy { it.date }
+            .takeLast(limit)
+            .map { session ->
+                session.date to session.totalWeight
+            }
+    }
+    
     // === CUSTOM EXERCISES ===
     fun addCustomExercise(exercise: Exercise) {
         customExercises = customExercises + exercise.copy(isCustom = true)
