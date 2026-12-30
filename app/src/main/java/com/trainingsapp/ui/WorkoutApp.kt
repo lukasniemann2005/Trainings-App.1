@@ -618,6 +618,8 @@ fun ExerciseCard(
     onUpdateSetType: (String, SetType) -> Unit = { _, _ -> },
     onUpdateNote: (String, String) -> Unit = { _, _ -> }
 ) {
+    var autoTimerEnabled by remember(exercise.id) { mutableStateOf(true) }
+    
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -706,6 +708,30 @@ fun ExerciseCard(
                         }
                     }
                 }
+                
+                // Auto-Timer Switch (kompakt)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Timer,
+                        contentDescription = "Auto-Timer",
+                        tint = if (autoTimerEnabled) VioletLight else DarkOnSurfaceVariant,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Switch(
+                        checked = autoTimerEnabled,
+                        onCheckedChange = { autoTimerEnabled = it },
+                        modifier = Modifier.size(width = 36.dp, height = 20.dp),
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = VioletPrimary,
+                            checkedTrackColor = VioletPrimary.copy(alpha = 0.3f),
+                            uncheckedThumbColor = DarkOnSurfaceVariant,
+                            uncheckedTrackColor = Color(0xFF3A3A5A)
+                        )
+                    )
+                }
             }
             
             Spacer(modifier = Modifier.height(12.dp))
@@ -731,7 +757,12 @@ fun ExerciseCard(
                 SetRow(
                     set = set,
                     lastWeight = lastWeight,
-                    onUpdate = { weight, reps, rpe -> onUpdateSet(set.id, weight, reps, rpe) },
+                    onUpdate = { weight, reps, rpe ->
+                        onUpdateSet(set.id, weight, reps, rpe)
+                        if (autoTimerEnabled && weight > 0 && reps > 0) {
+                            onStartRestTimer(set.restSeconds)
+                        }
+                    },
                     onRemove = { onRemoveSet(set.id) },
                     onRestTimer = { onStartRestTimer(set.restSeconds) },
                     onUpdateSetType = { type -> onUpdateSetType(set.id, type) },
