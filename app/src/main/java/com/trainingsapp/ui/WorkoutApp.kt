@@ -79,7 +79,7 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
                     if (viewModel.exercisesInSession.isNotEmpty()) {
                         Surface(
                             color = VioletPrimary.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(16.dp)
                         ) {
                             Text(
                                 "${viewModel.exercisesInSession.size} Übungen",
@@ -298,10 +298,10 @@ fun GradientButton(
         onClick = onClick,
         modifier = modifier
             .height(52.dp)
-            .shadow(8.dp, RoundedCornerShape(16.dp)),
+            .shadow(8.dp, RoundedCornerShape(20.dp)),
         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
         contentPadding = PaddingValues(),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp)
     ) {
         Box(
             modifier = Modifier
@@ -331,7 +331,7 @@ fun MuscleMapCard(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-        shape = RoundedCornerShape(20.dp)
+        shape = RoundedCornerShape(24.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -458,7 +458,7 @@ fun EmptyStateCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp)
     ) {
         Column(
             modifier = Modifier.padding(32.dp),
@@ -509,7 +509,7 @@ fun ExerciseCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(20.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header mit Muskelgruppen-Badge
@@ -527,7 +527,7 @@ fun ExerciseCard(
                     Spacer(modifier = Modifier.height(4.dp))
                     Surface(
                         color = exercise.muscleGroup.color.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
                             exercise.muscleGroup.displayName,
@@ -541,7 +541,7 @@ fun ExerciseCard(
                 if (lastWeight > 0) {
                     Surface(
                         color = VioletPrimary.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -602,7 +602,7 @@ fun ExerciseCard(
                     contentColor = OrangePrimary
                 ),
                 border = androidx.compose.foundation.BorderStroke(1.dp, OrangePrimary.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
@@ -666,7 +666,7 @@ fun SetRow(
                 unfocusedTextColor = DarkOnSurface,
                 cursorColor = OrangePrimary
             ),
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         
         // Wiederholungen Input
@@ -691,7 +691,7 @@ fun SetRow(
                 unfocusedTextColor = DarkOnSurface,
                 cursorColor = VioletPrimary
             ),
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         
         // PR Badge
@@ -752,7 +752,7 @@ fun AddExerciseDialog(
                 .fillMaxWidth()
                 .heightIn(max = 650.dp),
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
@@ -842,7 +842,7 @@ fun ExerciseSelectionItem(exercise: Exercise, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = DarkSurfaceVariant),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(16.dp)
     ) {
         Row(
             modifier = Modifier
@@ -910,7 +910,7 @@ fun RestTimerOverlay(
         Card(
             modifier = Modifier.size(240.dp),
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(32.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 24.dp)
         ) {
             Column(
@@ -951,7 +951,7 @@ fun RestTimerOverlay(
                 Button(
                     onClick = onClose,
                     colors = ButtonDefaults.buttonColors(containerColor = VioletPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Überspringen", color = Color.White)
@@ -975,7 +975,7 @@ fun ExerciseDetailDialog(
                 .fillMaxWidth()
                 .heightIn(max = 700.dp),
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
@@ -1003,7 +1003,7 @@ fun ExerciseDetailDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(
                         color = exercise.muscleGroup.color.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
                             exercise.muscleGroup.displayName,
@@ -1106,7 +1106,7 @@ fun ExerciseDetailDialog(
                         onClick = onBack,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = DarkOnSurfaceVariant),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Text("Zurück")
                     }
@@ -1114,7 +1114,7 @@ fun ExerciseDetailDialog(
                         onClick = onAddToWorkout,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -1148,7 +1148,7 @@ fun DetailSection(
 fun MuscleTag(muscle: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.12f),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.padding(end = 6.dp, bottom = 6.dp)
     ) {
         Text(
