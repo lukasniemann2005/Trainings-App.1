@@ -1596,8 +1596,8 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(4.dp))
             }
-            Spacer(modifier = Modifier.height(4.dp))
         }
         
         if (sessions.isEmpty()) {
