@@ -2063,407 +2063,298 @@ fun BodyCanvas(
         val h = size.height
         val cx = w / 2
         
-        // Proportionen (anatomisch inspiriert)
-        val headR = w * 0.07f
-        val headCY = h * 0.10f
-        val shoulderY = h * 0.24f
-        val chestY = h * 0.34f
-        val absY = h * 0.46f
-        val hipY = h * 0.58f
-        val kneeY = h * 0.78f
-        val shoulderW = w * 0.34f
-        val torsoW = w * 0.24f
+        // Anatomische Proportionen (Vorderansicht, stilisiert)
+        val headR = w * 0.065f
+        val headCY = h * 0.09f
+        val neckY = headCY + headR * 0.9f
+        val shoulderY = h * 0.22f
+        val chestY = h * 0.32f
+        val waistY = h * 0.46f
+        val hipY = h * 0.56f
+        val kneeY = h * 0.76f
+        val ankleY = h * 0.94f
+        
+        val shoulderW = w * 0.38f   // Breitere Schultern
+        val chestW = w * 0.26f      // Brustbreite
+        val waistW = w * 0.18f      // Schmale Taille
+        val hipW = w * 0.22f        // Hüfte
+        
         val bodyColor = Color(0xFF2A2A4A)
+        val highlightAlpha = 0.75f
         
         val paint = android.graphics.Paint().apply {
             color = android.graphics.Color.WHITE
-            textSize = 24f
+            textSize = 22f
             textAlign = android.graphics.Paint.Align.CENTER
             isFakeBoldText = true
         }
         
-        fun drawCount(text: String, x: Float, y: Float, color: Int = android.graphics.Color.WHITE) {
-            paint.color = color
+        fun drawCount(text: String, x: Float, y: Float) {
             drawContext.canvas.nativeCanvas.drawText(text, x, y, paint)
         }
         
-        // === KÖRPER-SILHOUETTE ===
-        // Kopf
-        drawCircle(bodyColor, headR, androidx.compose.ui.geometry.Offset(cx, headCY))
+        // === KÖRPER-SILHOUETTE (glatte Kurven) ===
+        // Kopf (elliptisch für natürlicheres Aussehen)
+        drawOval(
+            bodyColor,
+            topLeft = androidx.compose.ui.geometry.Offset(cx - headR, headCY - headR * 1.1f),
+            size = androidx.compose.ui.geometry.Size(headR * 2, headR * 2.2f)
+        )
         // Hals
         drawRoundRect(
             bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx - w * 0.03f, headCY + headR * 0.8f),
-            size = androidx.compose.ui.geometry.Size(w * 0.06f, h * 0.04f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx())
+            topLeft = androidx.compose.ui.geometry.Offset(cx - w * 0.025f, neckY),
+            size = androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.05f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.02f)
         )
-        // Torso (Torso mit Taille)
+        // Torso mit anatomischen Kurven (Schultern → Brust → Taille → Hüfte)
         val torso = androidx.compose.ui.graphics.Path().apply {
             moveTo(cx - shoulderW / 2, shoulderY)
-            quadraticTo(cx - torsoW / 2, chestY, cx - torsoW / 2 * 0.85f, absY)
-            lineTo(cx - torsoW / 2 * 0.7f, hipY)
-            lineTo(cx + torsoW / 2 * 0.7f, hipY)
-            lineTo(cx + torsoW / 2 * 0.85f, absY)
-            quadraticTo(cx + torsoW / 2, chestY, cx + shoulderW / 2, shoulderY)
+            // Linke Schulter zum Brust
+            cubicTo(
+                cx - shoulderW * 0.45f, shoulderY + h * 0.02f,
+                cx - chestW / 2, chestY - h * 0.03f,
+                cx - chestW / 2, chestY
+            )
+            // Brust zur Taille (Einzug)
+            cubicTo(
+                cx - chestW / 2, chestY + h * 0.06f,
+                cx - waistW / 2, waistY - h * 0.04f,
+                cx - waistW / 2, waistY
+            )
+            // Taille zur Hüfte (Ausweitung)
+            cubicTo(
+                cx - waistW / 2, waistY + h * 0.04f,
+                cx - hipW / 2, hipY - h * 0.03f,
+                cx - hipW / 2, hipY
+            )
+            lineTo(cx + hipW / 2, hipY)
+            // Hüfte zur Taille (rechte Seite)
+            cubicTo(
+                cx + hipW / 2, hipY - h * 0.03f,
+                cx + waistW / 2, waistY + h * 0.04f,
+                cx + waistW / 2, waistY
+            )
+            // Taille zur Brust
+            cubicTo(
+                cx + waistW / 2, waistY - h * 0.04f,
+                cx + chestW / 2, chestY + h * 0.06f,
+                cx + chestW / 2, chestY
+            )
+            // Brust zur rechten Schulter
+            cubicTo(
+                cx + chestW / 2, chestY - h * 0.03f,
+                cx + shoulderW * 0.45f, shoulderY + h * 0.02f,
+                cx + shoulderW / 2, shoulderY
+            )
             close()
         }
         drawPath(torso, bodyColor)
-        // Arme
-        val armW = w * 0.05f
-        val armLen = h * 0.32f
-        drawRoundRect(bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.3f, shoulderY),
-            size = androidx.compose.ui.geometry.Size(armW, armLen),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(armW / 2)
-        )
-        drawRoundRect(bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - armW * 0.7f, shoulderY),
-            size = androidx.compose.ui.geometry.Size(armW, armLen),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(armW / 2)
-        )
-        // Beine
-        val legW = torsoW * 0.38f
-        val legLen = h * 0.38f
-        drawRoundRect(bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx - torsoW * 0.35f, hipY),
-            size = androidx.compose.ui.geometry.Size(legW, legLen),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(legW / 2)
-        )
-        drawRoundRect(bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.35f - legW, hipY),
-            size = androidx.compose.ui.geometry.Size(legW, legLen),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(legW / 2)
-        )
         
-        // === MUSKEL-HIGHLIGHTS ===
+        // Arme (mit muskulösen Kurven)
+        val armW = w * 0.055f
+        val armLen = h * 0.34f
+        val armTopY = shoulderY + h * 0.01f
         
-        // BRUST — zwei pec-Formen (elliptisch)
+        // Linker Arm (mit Bizeps-Bauch)
+        val leftArm = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx - shoulderW / 2 + armW * 0.2f, armTopY)
+            cubicTo(
+                cx - shoulderW / 2 - armW * 0.3f, armTopY + armLen * 0.2f,
+                cx - shoulderW / 2 - armW * 0.4f, armTopY + armLen * 0.5f,
+                cx - shoulderW / 2 - armW * 0.2f, armTopY + armLen
+            )
+            lineTo(cx - shoulderW / 2 + armW * 0.5f, armTopY + armLen)
+            cubicTo(
+                cx - shoulderW / 2 + armW * 0.3f, armTopY + armLen * 0.5f,
+                cx - shoulderW / 2 + armW * 0.4f, armTopY + armLen * 0.2f,
+                cx - shoulderW / 2 + armW * 0.2f, armTopY
+            )
+            close()
+        }
+        drawPath(leftArm, bodyColor)
+        
+        // Rechter Arm
+        val rightArm = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx + shoulderW / 2 - armW * 0.2f, armTopY)
+            cubicTo(
+                cx + shoulderW / 2 + armW * 0.3f, armTopY + armLen * 0.2f,
+                cx + shoulderW / 2 + armW * 0.4f, armTopY + armLen * 0.5f,
+                cx + shoulderW / 2 + armW * 0.2f, armTopY + armLen
+            )
+            lineTo(cx + shoulderW / 2 - armW * 0.5f, armTopY + armLen)
+            cubicTo(
+                cx + shoulderW / 2 - armW * 0.3f, armTopY + armLen * 0.5f,
+                cx + shoulderW / 2 - armW * 0.4f, armTopY + armLen * 0.2f,
+                cx + shoulderW / 2 - armW * 0.2f, armTopY
+            )
+            close()
+        }
+        drawPath(rightArm, bodyColor)
+        
+        // Beine (mit Quadrizeps-Bauch)
+        val legW = hipW * 0.42f
+        val legTopY = hipY
+        val legLen = ankleY - hipY
+        
+        // Linkes Bein
+        val leftLeg = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx - hipW * 0.45f, legTopY)
+            cubicTo(
+                cx - hipW * 0.5f, legTopY + legLen * 0.3f,
+                cx - hipW * 0.4f, kneeY,
+                cx - hipW * 0.35f, ankleY
+            )
+            lineTo(cx - hipW * 0.05f, ankleY)
+            cubicTo(
+                cx - hipW * 0.1f, kneeY,
+                cx - hipW * 0.15f, legTopY + legLen * 0.3f,
+                cx - hipW * 0.1f, legTopY
+            )
+            close()
+        }
+        drawPath(leftLeg, bodyColor)
+        
+        // Rechtes Bein
+        val rightLeg = androidx.compose.ui.graphics.Path().apply {
+            moveTo(cx + hipW * 0.45f, legTopY)
+            cubicTo(
+                cx + hipW * 0.5f, legTopY + legLen * 0.3f,
+                cx + hipW * 0.4f, kneeY,
+                cx + hipW * 0.35f, ankleY
+            )
+            lineTo(cx + hipW * 0.05f, ankleY)
+            cubicTo(
+                cx + hipW * 0.1f, kneeY,
+                cx + hipW * 0.15f, legTopY + legLen * 0.3f,
+                cx + hipW * 0.1f, legTopY
+            )
+            close()
+        }
+        drawPath(rightLeg, bodyColor)
+        
+        // === MUSKEL-HIGHLIGHTS (anatomisch geformt) ===
+        
+        // BRUST — zwei pec-muskel Formen (elliptisch, nach innen geneigt)
         val brust = muscleStats[MuscleGroup.BRUST] ?: 0
         if (brust > 0) {
-            val pecW = torsoW * 0.42f
-            val pecH = h * 0.09f
-            val pecColor = MuscleBrust.copy(alpha = 0.75f)
-            drawOval(
-                pecColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - pecW - w * 0.01f, chestY - pecH / 2),
+            val pecColor = MuscleBrust.copy(alpha = highlightAlpha)
+            val pecW = chestW * 0.48f
+            val pecH = h * 0.08f
+            val pecY = chestY - pecH * 0.3f
+            // Linker Pec
+            drawOval(pecColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx - pecW - w * 0.008f, pecY),
                 size = androidx.compose.ui.geometry.Size(pecW, pecH)
             )
-            drawOval(
-                pecColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + w * 0.01f, chestY - pecH / 2),
+            // Rechter Pec
+            drawOval(pecColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx + w * 0.008f, pecY),
                 size = androidx.compose.ui.geometry.Size(pecW, pecH)
             )
-            drawCount(brust.toString(), cx, chestY + pecH * 0.2f)
+            drawCount(brust.toString(), cx, chestY + pecH * 0.4f)
         }
         
-        // BAUCH — Six-Pack Grid (2 Spalten × 3 Reihen)
+        // BAUCH — Six-Pack (6 runde Rechtecke in 2 Spalten × 3 Reihen)
         val bauch = muscleStats[MuscleGroup.BAUCH] ?: 0
         if (bauch > 0) {
-            val absColor = MuscleBauch.copy(alpha = 0.75f)
-            val absW = torsoW * 0.28f
-            val absH = h * 0.035f
-            val gap = w * 0.015f
+            val absColor = MuscleBauch.copy(alpha = highlightAlpha)
+            val absW = waistW * 0.38f
+            val absH = h * 0.032f
+            val gapX = w * 0.012f
+            val gapY = h * 0.008f
+            val startY = waistY - h * 0.08f
             for (row in 0..2) {
                 for (col in 0..1) {
-                    val x = cx - absW - gap / 2 + col * (absW + gap)
-                    val y = absY + row * (absH + gap * 0.5f)
+                    val x = cx - absW - gapX / 2 + col * (absW + gapX)
+                    val y = startY + row * (absH + gapY)
                     drawRoundRect(
                         absColor,
                         topLeft = androidx.compose.ui.geometry.Offset(x, y),
                         size = androidx.compose.ui.geometry.Size(absW, absH),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(absH * 0.3f)
                     )
                 }
             }
-            drawCount(bauch.toString(), cx, absY + 3 * (absH + gap * 0.5f) + absH)
+            drawCount(bauch.toString(), cx, startY + 3 * (absH + gapY) + absH * 0.5f)
         }
         
-        // SCHULTERN — Deltoid-Kappen (runde Schultern)
+        // SCHULTERN — Deltoid-Kappen (runde Schulter-muscles)
         val schulter = muscleStats[MuscleGroup.SCHULTERN] ?: 0
         if (schulter > 0) {
-            val deltoidR = w * 0.045f
-            val deltoidColor = MuscleSchultern.copy(alpha = 0.75f)
-            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx - shoulderW / 2, shoulderY))
-            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx + shoulderW / 2, shoulderY))
-            drawCount(schulter.toString(), cx, shoulderY - deltoidR)
+            val deltoidColor = MuscleSchultern.copy(alpha = highlightAlpha)
+            val deltoidR = w * 0.042f
+            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 + deltoidR * 0.3f, shoulderY + deltoidR * 0.2f))
+            drawCircle(deltoidColor, deltoidR, androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - deltoidR * 0.3f, shoulderY + deltoidR * 0.2f))
+            drawCount(schulter.toString(), cx, shoulderY - deltoidR * 0.5f)
         }
         
-        // ARME — Bizeps-Bereiche (ovale Formen an den Armen)
+        // ARME — Bizeps-Bereiche (ovale Formen an den oberen Armen)
         val arme = muscleStats[MuscleGroup.ARME] ?: 0
         if (arme > 0) {
-            val armColor = MuscleArme.copy(alpha = 0.75f)
-            val bicepW = armW * 0.8f
-            val bicepH = armLen * 0.4f
+            val armColor = MuscleArme.copy(alpha = highlightAlpha)
+            val bicepW = armW * 0.7f
+            val bicepH = armLen * 0.35f
+            val bicepY = armTopY + armLen * 0.12f
             drawOval(armColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.15f, shoulderY + armLen * 0.15f),
+                topLeft = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - armW * 0.1f, bicepY),
                 size = androidx.compose.ui.geometry.Size(bicepW, bicepH)
             )
             drawOval(armColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - armW * 0.65f, shoulderY + armLen * 0.15f),
+                topLeft = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - bicepW + armW * 0.1f, bicepY),
                 size = androidx.compose.ui.geometry.Size(bicepW, bicepH)
             )
-            drawCount(arme.toString(), cx - shoulderW / 2 - armW * 0.3f, shoulderY + armLen * 0.35f)
+            drawCount(arme.toString(), cx - shoulderW / 2 - armW * 0.2f, bicepY + bicepH * 0.6f)
         }
         
         // BEINE — Quadrizeps (große ovale Oberschenkel)
         val beine = muscleStats[MuscleGroup.BEINE] ?: 0
         if (beine > 0) {
-            val quadColor = MuscleBeine.copy(alpha = 0.75f)
-            val quadW = legW * 0.85f
-            val quadH = legLen * 0.5f
+            val quadColor = MuscleBeine.copy(alpha = highlightAlpha)
+            val quadW = legW * 0.75f
+            val quadH = (kneeY - hipY) * 0.7f
+            val quadY = hipY + (kneeY - hipY) * 0.1f
             drawOval(quadColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - torsoW * 0.35f + legW * 0.075f, hipY + legLen * 0.05f),
+                topLeft = androidx.compose.ui.geometry.Offset(cx - hipW * 0.42f, quadY),
                 size = androidx.compose.ui.geometry.Size(quadW, quadH)
             )
             drawOval(quadColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.35f - legW * 0.925f, hipY + legLen * 0.05f),
+                topLeft = androidx.compose.ui.geometry.Offset(cx + hipW * 0.42f - quadW, quadY),
                 size = androidx.compose.ui.geometry.Size(quadW, quadH)
             )
-            drawCount(beine.toString(), cx, hipY + legLen * 0.3f)
+            drawCount(beine.toString(), cx, hipY + (kneeY - hipY) * 0.4f)
         }
         
-        // WADEN — untere Beinbereiche
+        // WADEN — Calf-Bereiche (ovale Formen an den unteren Beinen)
         val waden = muscleStats[MuscleGroup.WAENDE] ?: 0
         if (waden > 0) {
-            val wadenColor = MuscleWaden.copy(alpha = 0.75f)
-            val calfW = legW * 0.7f
-            val calfH = legLen * 0.22f
-            drawOval(wadenColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx - torsoW * 0.35f + legW * 0.15f, hipY + legLen * 0.72f),
+            val calfColor = MuscleWaden.copy(alpha = highlightAlpha)
+            val calfW = legW * 0.6f
+            val calfH = (ankleY - kneeY) * 0.5f
+            val calfY = kneeY + (ankleY - kneeY) * 0.15f
+            drawOval(calfColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx - hipW * 0.35f, calfY),
                 size = androidx.compose.ui.geometry.Size(calfW, calfH)
             )
-            drawOval(wadenColor,
-                topLeft = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.35f - legW * 0.85f, hipY + legLen * 0.72f),
+            drawOval(calfColor,
+                topLeft = androidx.compose.ui.geometry.Offset(cx + hipW * 0.35f - calfW, calfY),
                 size = androidx.compose.ui.geometry.Size(calfW, calfH)
             )
-            drawCount(waden.toString(), cx, hipY + legLen * 0.85f)
+            drawCount(waden.toString(), cx, kneeY + (ankleY - kneeY) * 0.4f)
         }
         
-        // RÜCKEN — seitlicher Indikator (da Vorderansicht)
+        // RÜCKEN — seitlicher Indikator (da Vorderansicht, zeigen wir ihn rechts)
         val ruecken = muscleStats[MuscleGroup.RUECKEN] ?: 0
         if (ruecken > 0) {
             val rueckenColor = MuscleRuecken.copy(alpha = 0.6f)
+            val indicatorX = cx + chestW * 0.7f
+            val indicatorY = chestY
             drawCircle(
                 rueckenColor,
-                radius = w * 0.035f,
-                center = androidx.compose.ui.geometry.Offset(cx + torsoW * 0.7f, chestY)
+                radius = w * 0.032f,
+                center = androidx.compose.ui.geometry.Offset(indicatorX, indicatorY)
             )
-            drawCount(ruecken.toString(), cx + torsoW * 0.7f, chestY + 8f)
+            drawCount(ruecken.toString(), indicatorX, indicatorY + 7f)
         }
-    }
-}
-
-// === CREATE CUSTOM EXERCISE DIALOG ===
-@Composable
-fun CreateCustomExerciseDialog(
-    onDismiss: () -> Unit,
-    onSave: (Exercise) -> Unit
-) {
-    var name by remember { mutableStateOf("") }
-    var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
-    var description by remember { mutableStateOf("") }
-    
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 500.dp),
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(28.dp)
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    "Eigene Übung erstellen",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = OrangePrimary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Übungsname") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = OrangePrimary,
-                        unfocusedBorderColor = Color(0xFF3A3A5A),
-                        focusedTextColor = DarkOnSurface,
-                        unfocusedTextColor = DarkOnSurface
-                    ),
-                    shape = RoundedCornerShape(18.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text("Beschreibung (optional)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = OrangePrimary,
-                        unfocusedBorderColor = Color(0xFF3A3A5A),
-                        focusedTextColor = DarkOnSurface,
-                        unfocusedTextColor = DarkOnSurface
-                    ),
-                    shape = RoundedCornerShape(18.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                Text("Muskelgruppe:", fontSize = 13.sp, color = DarkOnSurfaceVariant)
-                Spacer(modifier = Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(MuscleGroup.entries.size) { index ->
-                        val muscle = MuscleGroup.entries[index]
-                        FilterChip(
-                            selected = selectedMuscleGroup == muscle,
-                            onClick = { selectedMuscleGroup = muscle },
-                            label = { Text(muscle.displayName, fontSize = 12.sp) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = muscle.color,
-                                selectedLabelColor = Color.White,
-                                containerColor = DarkSurfaceVariant,
-                                labelColor = DarkOnSurfaceVariant
-                            )
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text("Abbrechen")
-                    }
-                    Button(
-                        onClick = {
-                            if (name.isNotBlank() && selectedMuscleGroup != null) {
-                                val exercise = Exercise(
-                                    id = "custom_${System.currentTimeMillis()}",
-                                    name = name,
-                                    muscleGroup = selectedMuscleGroup!!,
-                                    description = description,
-                                    isCustom = true
-                                )
-                                onSave(exercise)
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = OrangePrimary),
-                        shape = RoundedCornerShape(16.dp),
-                        enabled = name.isNotBlank() && selectedMuscleGroup != null
-                    ) {
-                        Text("Erstellen", color = Color.White)
-                    }
-                }
-            }
-        }
-    }
-}
-
-// === PROGRESS CHART ===
-@Composable
-fun ProgressChart(
-    data: List<Pair<Long, Float>>,
-    color: Color,
-    modifier: Modifier = Modifier,
-    height: androidx.compose.ui.unit.Dp = 120.dp
-) {
-    if (data.size < 2) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .height(height),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                "Nicht genug Daten für Chart",
-                fontSize = 12.sp,
-                color = DarkOnSurfaceVariant
-            )
-        }
-        return
-    }
-    
-    val minWeight = data.minOf { it.second }
-    val maxWeight = data.maxOf { it.second }
-    val weightRange = if (maxWeight > minWeight) maxWeight - minWeight else 1f
-    
-    Canvas(modifier = modifier.fillMaxWidth().height(height)) {
-        val padding = 16.dp.toPx()
-        val chartWidth = size.width - 2 * padding
-        val chartHeight = size.height - 2 * padding
-        
-        // Grid Lines
-        for (i in 0..3) {
-            val y = padding + chartHeight * i / 3
-            drawLine(
-                color = Color.Gray.copy(alpha = 0.2f),
-                start = androidx.compose.ui.geometry.Offset(padding, y),
-                end = androidx.compose.ui.geometry.Offset(size.width - padding, y),
-                strokeWidth = 1.dp.toPx()
-            )
-        }
-        
-        // Data Points
-        val firstTime = data.first().first
-        val lastTime = data.last().first
-        val timeRange = (lastTime - firstTime).toFloat()
-        val safeTimeRange = if (timeRange > 0) timeRange else 1f
-        val points = data.map { (timestamp, weight) ->
-            val x = padding + chartWidth * (timestamp - firstTime).toFloat() / safeTimeRange
-            val y = padding + chartHeight * (1f - (weight - minWeight) / weightRange)
-            androidx.compose.ui.geometry.Offset(x, y)
-        }
-        
-        // Line
-        for (i in 0 until points.size - 1) {
-            drawLine(
-                color = color,
-                start = points[i],
-                end = points[i + 1],
-                strokeWidth = 3.dp.toPx(),
-                cap = StrokeCap.Round
-            )
-        }
-        
-        // Data Points (Dots)
-        points.forEach { point ->
-            drawCircle(
-                color = color,
-                radius = 5.dp.toPx(),
-                center = point
-            )
-            drawCircle(
-                color = DarkSurface,
-                radius = 2.dp.toPx(),
-                center = point
-            )
-        }
-        
-        // Min/Max Labels
-        val paint = android.graphics.Paint().apply {
-            setColor(android.graphics.Color.GRAY)
-            textSize = 22f
-            textAlign = android.graphics.Paint.Align.LEFT
-        }
-        drawContext.canvas.nativeCanvas.drawText(
-            "${"%.0f".format(maxWeight)} kg",
-            padding,
-            padding + 20f,
-            paint
-        )
-        drawContext.canvas.nativeCanvas.drawText(
-            "${"%.0f".format(minWeight)} kg",
-            padding,
-            size.height - padding,
-            paint
-        )
     }
 }
