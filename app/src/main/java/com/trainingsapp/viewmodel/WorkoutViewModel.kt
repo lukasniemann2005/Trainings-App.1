@@ -30,6 +30,9 @@ class WorkoutViewModel : ViewModel() {
     var workoutHistory by mutableStateOf<List<WorkoutSession>>(emptyList())
         private set
     
+    var routines by mutableStateOf<List<WorkoutRoutine>>(emptyList())
+        private set
+    
     // === CACHED WERTE ===
     private var cachedExercisesInSession by mutableStateOf<Map<String, Int>>(emptyMap())
     private var cachedLastWeights by mutableStateOf<Map<String, Float>>(emptyMap())
@@ -133,6 +136,52 @@ class WorkoutViewModel : ViewModel() {
     
     fun calculateOneRepMax(weight: Float, reps: Int): Float {
         return weight * (1 + reps / WorkoutDefaults.EPEY_REP_DIVISOR)
+    }
+    
+    // === ROUTINEN-VERWALTUNG ===
+    fun saveRoutine(routine: WorkoutRoutine) {
+        routines = routines + routine
+    }
+    
+    fun deleteRoutine(routineId: String) {
+        routines = routines.filter { it.id != routineId }
+    }
+    
+    fun startRoutine(routine: WorkoutRoutine) {
+        // Routine als neue Session starten — alle Übungen hinzufügen
+        var session = WorkoutSession()
+        routine.exercises.forEach { routineEx ->
+            val exercise = ExerciseLibrary.getExercise(routineEx.exerciseId) ?: return@forEach
+            repeat(routineEx.sets) { setIdx ->
+                val newSet = WorkoutSet(
+                    exerciseId = routineEx.exerciseId,
+                    setNumber = setIdx + 1,
+                    weight = routineEx.weight,
+                    reps = routineEx.reps,
+                    rpe = WorkoutDefaults.DEFAULT_RPE,
+                    restSeconds = routineEx.restSeconds
+                )
+                session = session.copy(sets = session.sets + newSet)
+            }
+        }
+        currentSession = session
+        updateCaches()
+    }
+    
+    // === HISTORIE ===
+    fun getRecentSessions(limit: Int = 10): List<WorkoutSession> {
+        return workoutHistory.sortedByDescending { it.date }.take(limit)
+    }
+    
+    // === FORTSCHRITTSDATEN für Charts ===
+    fun getProgressData(exerciseId: String): List<Pair<Long, Float>> {
+        return getExerciseHistory(exerciseId)
+            .groupBy { it.timestamp / WorkoutDefaults.MILLIS_PER_MINUTE }
+            .map { (day, sets) ->
+                val maxWeight = sets.maxOfOrNull { it.weight } ?: 0f
+                day.toLong() * WorkoutDefaults.MILLIS_PER_MINUTE to maxWeight
+            }
+            .sortedBy { it.first }
     }
     
     // === PRIVATE HELPERS ===

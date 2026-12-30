@@ -61,6 +61,22 @@ data class WorkoutSession(
     }
 }
 
+// === ROUTINEN (gespeicherte Workout-Pläne) ===
+data class RoutineExercise(
+    val exerciseId: String,
+    val sets: Int = 3,
+    val reps: Int = WorkoutDefaults.DEFAULT_REPS,
+    val weight: Float = 0f,
+    val restSeconds: Int = WorkoutDefaults.DEFAULT_REST_SECONDS
+)
+
+data class WorkoutRoutine(
+    val id: String = java.util.UUID.randomUUID().toString(),
+    val name: String,
+    val exercises: List<RoutineExercise> = emptyList(),
+    val createdAt: Long = System.currentTimeMillis()
+)
+
 // === ÜBUNGS-BIBLIOTHEK MIT DETAILLIERTEN INFOS ===
 object ExerciseLibrary {
     val exercises = listOf(
