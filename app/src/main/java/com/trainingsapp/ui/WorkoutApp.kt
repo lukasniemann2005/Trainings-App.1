@@ -676,6 +676,36 @@ fun ExerciseCard(
                         }
                     }
                 }
+                
+                // 1RM Badge (geschätztes One-Rep-Max)
+                val best1RM = sets.maxOfOrNull { set ->
+                    set.weight * (1 + set.reps / WorkoutDefaults.EPLEY_REP_DIVISOR)
+                } ?: 0f
+                if (best1RM > 0) {
+                    Surface(
+                        color = OrangePrimary.copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.TrendingUp,
+                                contentDescription = null,
+                                tint = OrangeLight,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                "1RM ${"%.0f".format(best1RM)}",
+                                fontSize = 11.sp,
+                                color = OrangeLight,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
             }
             
             Spacer(modifier = Modifier.height(12.dp))
@@ -700,6 +730,7 @@ fun ExerciseCard(
             sets.forEach { set ->
                 SetRow(
                     set = set,
+                    lastWeight = lastWeight,
                     onUpdate = { weight, reps, rpe -> onUpdateSet(set.id, weight, reps, rpe) },
                     onRemove = { onRemoveSet(set.id) },
                     onRestTimer = { onStartRestTimer(set.restSeconds) },
@@ -731,6 +762,7 @@ fun ExerciseCard(
 @Composable
 fun SetRow(
     set: WorkoutSet,
+    lastWeight: Float = 0f,
     onUpdate: (Float, Int, Int) -> Unit,
     onRemove: () -> Unit,
     onRestTimer: () -> Unit,
@@ -811,7 +843,13 @@ fun SetRow(
                         }
                     }
                 },
-                placeholder = { Text("kg", fontSize = 10.sp) },
+                placeholder = { 
+                    if (weight.isEmpty() && lastWeight > 0) {
+                        Text("${"%.0f".format(lastWeight)}", fontSize = 10.sp, color = DarkOnSurfaceVariant.copy(alpha = 0.5f))
+                    } else {
+                        Text("kg", fontSize = 10.sp)
+                    }
+                },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
