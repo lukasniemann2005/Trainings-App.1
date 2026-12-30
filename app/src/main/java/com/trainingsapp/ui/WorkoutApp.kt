@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -728,7 +728,7 @@ fun SetRow(
     var showSetTypeMenu by remember { mutableStateOf(false) }
     var showNoteField by remember { mutableStateOf(set.note.isNotEmpty()) }
     var note by remember(set.id) { mutableStateOf(set.note) }
-    val haptic = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -1136,7 +1136,7 @@ fun RestTimerOverlay(
     seconds: Int,
     onClose: () -> Unit
 ) {
-    val haptic = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     
     // Haptic Feedback wenn Timer endet
     LaunchedEffect(seconds) {

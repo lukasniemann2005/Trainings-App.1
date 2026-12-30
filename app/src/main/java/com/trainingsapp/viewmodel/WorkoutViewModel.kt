@@ -266,9 +266,9 @@ class WorkoutViewModel : ViewModel() {
         
         // Streak von letztem Trainingstag rückwärts zählen
         val sortedDays = workoutHistory
-            .map { date ->
+            .map { session ->
                 val cal = java.util.Calendar.getInstance()
-                cal.timeInMillis = date
+                cal.timeInMillis = session.date
                 cal.get(java.util.Calendar.DAY_OF_YEAR) to cal.get(java.util.Calendar.YEAR)
             }
             .distinct()
