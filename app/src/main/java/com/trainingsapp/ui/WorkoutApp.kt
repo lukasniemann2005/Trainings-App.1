@@ -860,12 +860,14 @@ fun SetRow(
                 )
             }
             
-            // Action Buttons (kompakt)
+            // Action Buttons (kompakt mit accessibility)
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 // Notiz Button
                 IconButton(
                     onClick = { showNoteField = !showNoteField },
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier
+                        .size(32.dp)
+                        .minimumInteractiveComponentSize()
                 ) {
                     Icon(
                         Icons.Default.Note,
@@ -881,6 +883,7 @@ fun SetRow(
                     modifier = Modifier
                         .size(32.dp)
                         .background(VioletPrimary.copy(alpha = 0.15f), CircleShape)
+                        .minimumInteractiveComponentSize()
                 ) {
                     Icon(
                         Icons.Default.Timer,
@@ -896,6 +899,7 @@ fun SetRow(
                     modifier = Modifier
                         .size(32.dp)
                         .background(ErrorRed.copy(alpha = 0.15f), CircleShape)
+                        .minimumInteractiveComponentSize()
                 ) {
                     Icon(
                         Icons.Default.Close,
