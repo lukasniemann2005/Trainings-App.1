@@ -2596,10 +2596,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val bauchOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BAUCH) 0.9f else 0.4f
     val bauchOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BAUCH) outlineWidth * 2 else outlineWidth
     
-    val absW = waistW * 0.26f
-    val gapX = w * 0.02f
+    // 8-Pack: Jedes Segment als anatomisch geformter Pfad (nicht Rechteck)
+    val absW = waistW * 0.28f
+    val gapX = w * 0.015f
     val segHeights = listOf(h * 0.032f, h * 0.03f, h * 0.028f, h * 0.026f)
-    val gapY = h * 0.006f
+    val gapY = h * 0.005f
     val startY = waistY - h * 0.11f
     
     var currentY = startY
@@ -2607,12 +2608,36 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
         val segH = segHeights[segIdx]
         val segW = absW * (1.0f - segIdx * 0.06f)
         for (col in 0..1) {
-            val x = cx - segW - gapX / 2 + col * (segW + gapX)
-            val absTL = androidx.compose.ui.geometry.Offset(x, currentY)
-            val absSize = androidx.compose.ui.geometry.Size(segW, segH)
-            val absRadius = androidx.compose.ui.geometry.CornerRadius(segH * 0.35f)
-            if (bauchColor.alpha > 0) drawRoundRect(bauchColor, topLeft = absTL, size = absSize, cornerRadius = absRadius)
-            drawRoundRect(Color.White.copy(alpha = bauchOutlineAlpha), topLeft = absTL, size = absSize, cornerRadius = absRadius, style = androidx.compose.ui.graphics.drawscope.Stroke(width = bauchOutlineWidth))
+            val centerX = if (col == 0) cx - segW - gapX / 2 else cx + gapX / 2
+            val segTL = androidx.compose.ui.geometry.Offset(centerX, currentY)
+            
+            // Anatomisch geformtes Segment (mit Kurven an den Seiten)
+            val absPath = androidx.compose.ui.graphics.Path().apply {
+                moveTo(centerX + segW * 0.1f, currentY)
+                cubicTo(
+                    centerX + segW * 0.3f, currentY - segH * 0.1f,
+                    centerX + segW * 0.8f, currentY - segH * 0.1f,
+                    centerX + segW * 0.9f, currentY
+                )
+                cubicTo(
+                    centerX + segW * 0.95f, currentY + segH * 0.3f,
+                    centerX + segW * 0.95f, currentY + segH * 0.7f,
+                    centerX + segW * 0.9f, currentY + segH
+                )
+                cubicTo(
+                    centerX + segW * 0.8f, currentY + segH * 1.1f,
+                    centerX + segW * 0.3f, currentY + segH * 1.1f,
+                    centerX + segW * 0.1f, currentY + segH
+                )
+                cubicTo(
+                    centerX + segW * 0.05f, currentY + segH * 0.7f,
+                    centerX + segW * 0.05f, currentY + segH * 0.3f,
+                    centerX + segW * 0.1f, currentY
+                )
+                close()
+            }
+            if (bauchColor.alpha > 0) drawPath(absPath, bauchColor)
+            drawPath(absPath, Color.White.copy(alpha = bauchOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = bauchOutlineWidth))
         }
         currentY += segH + gapY
     }
@@ -2624,16 +2649,79 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val schulterOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) 0.9f else 0.4f
     val schulterOutlineWidth = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) outlineWidth * 2 else outlineWidth
     
-    val deltoidW = w * 0.055f
-    val deltoidH = h * 0.05f
+    // Deltoide: 3 Untersegmente (vorderer, mittlerer, hinterer Deltoid) als anatomische Pfade
+    val deltoidW = w * 0.06f
+    val deltoidH = h * 0.055f
     
-    val leftDeltoidTL = androidx.compose.ui.geometry.Offset(cx - shoulderW / 2 - deltoidW * 0.25f, shoulderY - deltoidH * 0.15f)
-    if (schulterColor.alpha > 0) drawOval(schulterColor, topLeft = leftDeltoidTL, size = androidx.compose.ui.geometry.Size(deltoidW, deltoidH))
-    drawOval(Color.White.copy(alpha = schulterOutlineAlpha), topLeft = leftDeltoidTL, size = androidx.compose.ui.geometry.Size(deltoidW, deltoidH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    // Linker Deltoid (3 Segmente)
+    val leftDeltoidCenterX = cx - shoulderW / 2 - deltoidW * 0.1f
+    val leftDeltoidCenterY = shoulderY + deltoidH * 0.1f
     
-    val rightDeltoidTL = androidx.compose.ui.geometry.Offset(cx + shoulderW / 2 - deltoidW * 0.75f, shoulderY - deltoidH * 0.15f)
-    if (schulterColor.alpha > 0) drawOval(schulterColor, topLeft = rightDeltoidTL, size = androidx.compose.ui.geometry.Size(deltoidW, deltoidH))
-    drawOval(Color.White.copy(alpha = schulterOutlineAlpha), topLeft = rightDeltoidTL, size = androidx.compose.ui.geometry.Size(deltoidW, deltoidH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    // Vorderer Deltoid
+    val frontDeltoid = androidx.compose.ui.graphics.Path().apply {
+        moveTo(leftDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY - deltoidH * 0.3f)
+        cubicTo(leftDeltoidCenterX - deltoidW * 0.5f, leftDeltoidCenterY - deltoidH * 0.1f, leftDeltoidCenterX - deltoidW * 0.5f, leftDeltoidCenterY + deltoidH * 0.3f, leftDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.5f)
+        lineTo(leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        cubicTo(leftDeltoidCenterX + deltoidW * 0.2f, leftDeltoidCenterY + deltoidH * 0.1f, leftDeltoidCenterX + deltoidW * 0.2f, leftDeltoidCenterY - deltoidH * 0.2f, leftDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY - deltoidH * 0.3f)
+        close()
+    }
+    if (schulterColor.alpha > 0) drawPath(frontDeltoid, schulterColor)
+    drawPath(frontDeltoid, Color.White.copy(alpha = schulterOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    
+    // Mittlerer Deltoid
+    val midDeltoid = androidx.compose.ui.graphics.Path().apply {
+        moveTo(leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY - deltoidH * 0.4f)
+        cubicTo(leftDeltoidCenterX + deltoidW * 0.4f, leftDeltoidCenterY - deltoidH * 0.2f, leftDeltoidCenterX + deltoidW * 0.4f, leftDeltoidCenterY + deltoidH * 0.2f, leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        lineTo(leftDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.3f)
+        cubicTo(leftDeltoidCenterX - deltoidW * 0.2f, leftDeltoidCenterY + deltoidH * 0.1f, leftDeltoidCenterX - deltoidW * 0.2f, leftDeltoidCenterY - deltoidH * 0.1f, leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY - deltoidH * 0.4f)
+        close()
+    }
+    if (schulterColor.alpha > 0) drawPath(midDeltoid, schulterColor)
+    drawPath(midDeltoid, Color.White.copy(alpha = schulterOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    
+    // Hinterer Deltoid
+    val rearDeltoid = androidx.compose.ui.graphics.Path().apply {
+        moveTo(leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        cubicTo(leftDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.5f, leftDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.8f, leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY + deltoidH)
+        lineTo(leftDeltoidCenterX - deltoidW * 0.2f, leftDeltoidCenterY + deltoidH * 0.8f)
+        cubicTo(leftDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.6f, leftDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.4f, leftDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        close()
+    }
+    if (schulterColor.alpha > 0) drawPath(rearDeltoid, schulterColor)
+    drawPath(rearDeltoid, Color.White.copy(alpha = schulterOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    
+    // Rechter Deltoid (gespiegelt)
+    val rightDeltoidCenterX = cx + shoulderW / 2 + deltoidW * 0.1f
+    
+    val frontDeltoidR = androidx.compose.ui.graphics.Path().apply {
+        moveTo(rightDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY - deltoidH * 0.3f)
+        cubicTo(rightDeltoidCenterX + deltoidW * 0.5f, leftDeltoidCenterY - deltoidH * 0.1f, rightDeltoidCenterX + deltoidW * 0.5f, leftDeltoidCenterY + deltoidH * 0.3f, rightDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.5f)
+        lineTo(rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        cubicTo(rightDeltoidCenterX - deltoidW * 0.2f, leftDeltoidCenterY + deltoidH * 0.1f, rightDeltoidCenterX - deltoidW * 0.2f, leftDeltoidCenterY - deltoidH * 0.2f, rightDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY - deltoidH * 0.3f)
+        close()
+    }
+    if (schulterColor.alpha > 0) drawPath(frontDeltoidR, schulterColor)
+    drawPath(frontDeltoidR, Color.White.copy(alpha = schulterOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    
+    val midDeltoidR = androidx.compose.ui.graphics.Path().apply {
+        moveTo(rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY - deltoidH * 0.4f)
+        cubicTo(rightDeltoidCenterX - deltoidW * 0.4f, leftDeltoidCenterY - deltoidH * 0.2f, rightDeltoidCenterX - deltoidW * 0.4f, leftDeltoidCenterY + deltoidH * 0.2f, rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        lineTo(rightDeltoidCenterX + deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.3f)
+        cubicTo(rightDeltoidCenterX + deltoidW * 0.2f, leftDeltoidCenterY + deltoidH * 0.1f, rightDeltoidCenterX + deltoidW * 0.2f, leftDeltoidCenterY - deltoidH * 0.1f, rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY - deltoidH * 0.4f)
+        close()
+    }
+    if (schulterColor.alpha > 0) drawPath(midDeltoidR, schulterColor)
+    drawPath(midDeltoidR, Color.White.copy(alpha = schulterOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
+    
+    val rearDeltoidR = androidx.compose.ui.graphics.Path().apply {
+        moveTo(rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        cubicTo(rightDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.5f, rightDeltoidCenterX - deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.8f, rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY + deltoidH)
+        lineTo(rightDeltoidCenterX + deltoidW * 0.2f, leftDeltoidCenterY + deltoidH * 0.8f)
+        cubicTo(rightDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.6f, rightDeltoidCenterX + deltoidW * 0.3f, leftDeltoidCenterY + deltoidH * 0.4f, rightDeltoidCenterX - deltoidW * 0.1f, leftDeltoidCenterY + deltoidH * 0.4f)
+        close()
+    }
+    if (schulterColor.alpha > 0) drawPath(rearDeltoidR, schulterColor)
+    drawPath(rearDeltoidR, Color.White.copy(alpha = schulterOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = schulterOutlineWidth))
     
     if (schulter > 0) drawCount(schulter.toString(), cx, shoulderY - deltoidH * 0.3f)
     
