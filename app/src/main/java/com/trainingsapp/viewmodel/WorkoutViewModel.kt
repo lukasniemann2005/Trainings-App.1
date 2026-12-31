@@ -263,6 +263,25 @@ class WorkoutViewModel : ViewModel() {
         return ExerciseLibrary.exercises + customExercises
     }
     
+    // === WORKOUT TIME HEATMAP ===
+    // Aggregiert Workouts nach Wochentag (0=So, 6=Sa) und Stunde (0-23)
+    // Rückgabe: Map<Pair<Int, Int>, Float> (wochentag, stunde) -> trainingsdauer in Minuten
+    fun getWorkoutTimeHeatmap(): Map<Pair<Int, Int>, Float> {
+        val cal = java.util.Calendar.getInstance()
+        val result = mutableMapOf<Pair<Int, Int>, Float>()
+        
+        workoutHistory.forEach { session ->
+            cal.timeInMillis = session.date
+            val dayOfWeek = cal.get(java.util.Calendar.DAY_OF_WEEK) - 1 // 0=So, 6=Sa
+            val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+            val key = Pair(dayOfWeek, hour)
+            val duration = session.durationMinutes.toFloat()
+            result[key] = (result[key] ?: 0f) + duration
+        }
+        
+        return result
+    }
+    
     // === CSV EXPORT ===
     private fun escapeCsv(value: String): String {
         return "\"" + value.replace("\"", "\"\"") + "\""

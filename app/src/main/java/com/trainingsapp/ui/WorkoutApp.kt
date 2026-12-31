@@ -1600,6 +1600,11 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(vertical = 16.dp)
     ) {
+        // Workout Time Heatmap (Calendar)
+        item {
+            WorkoutTimeHeatmap(viewModel = viewModel)
+        }
+        
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -3688,5 +3693,119 @@ fun ProgressChart(
             size.height - padding,
             paint
         )
+    }
+}
+
+// === WORKOUT TIME HEATMAP (CALENDAR) ===
+@Composable
+fun WorkoutTimeHeatmap(viewModel: WorkoutViewModel) {
+    val heatmapData = viewModel.getWorkoutTimeHeatmap()
+    val maxDuration = heatmapData.values.maxOrNull() ?: 1f
+    
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                "Trainings-Zeit Heatmap",
+                style = MaterialTheme.typography.titleMedium,
+                color = OrangePrimary,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            // Wochentage Header (So, Mo, Di, Mi, Do, Fr, Sa)
+            val days = listOf("So", "Mo", "Di", "Mi", "Do", "Fr", "Sa")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                days.forEach { day ->
+                    Text(
+                        day,
+                        fontSize = 10.sp,
+                        color = DarkOnSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            
+            // Heatmap Grid (7 Tage × 24 Stunden)
+            // Wir zeigen nur Stunden 6-22 (typische Trainingszeiten)
+            val hours = (6..22).toList()
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                hours.forEach { hour ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        days.indices.forEach { dayIdx ->
+                            val duration = heatmapData[Pair(dayIdx, hour)] ?: 0f
+                            val intensity = if (maxDuration > 0) duration / maxDuration else 0f
+                            val bubbleSize = (intensity * 20.dp).coerceAtLeast(4.dp)
+                            val bubbleColor = when {
+                                intensity <= 0f -> Color.Gray.copy(alpha = 0.1f)
+                                intensity < 0.3f -> Color(0xFF3B82F6).copy(alpha = 0.4f)
+                                intensity < 0.6f -> Color(0xFF10B981).copy(alpha = 0.6f)
+                                intensity < 0.8f -> Color(0xFFF59E0B).copy(alpha = 0.8f)
+                                else -> Color(0xFFEF4444).copy(alpha = 0.9f)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .padding(2.dp)
+                                    .background(bubbleColor, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (duration > 0) {
+                                    Text(
+                                        "${duration.toInt()}",
+                                        fontSize = 8.sp,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(8.dp))
+            
+            // Legende
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Wenig", fontSize = 9.sp, color = DarkOnSurfaceVariant)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(6.dp)
+                        .padding(horizontal = 8.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color(0xFF3B82F6),
+                                    Color(0xFF10B981),
+                                    Color(0xFFF59E0B),
+                                    Color(0xFFEF4444)
+                                )
+                            ),
+                            RoundedCornerShape(3.dp)
+                        )
+                )
+                Text("Viel", fontSize = 9.sp, color = DarkOnSurfaceVariant)
+            }
+        }
     }
 }
