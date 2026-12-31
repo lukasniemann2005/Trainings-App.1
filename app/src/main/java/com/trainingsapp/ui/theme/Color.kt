@@ -20,11 +20,11 @@ val VioletDark = Color(0xFF7B3FB8)
 val VioletDarker = Color(0xFF6A2FA0)
 val VioletContainer = Color(0xFFE8D5FF)
 
-// === DARK MODE BACKGROUNDS (Premium Athletic Look) ===
-val DarkBackground = Color(0xFF0D0D1A)
-val DarkSurface = Color(0xFF1A1A2E)
-val DarkSurfaceVariant = Color(0xFF16213E)
-val DarkSurfaceElevated = Color(0xFF0F3460)
+// === DARK MODE BACKGROUNDS (OLED-freundlich, pure Schwarz) ===
+val DarkBackground = Color(0xFF000000)      // Pure Schwarz (OLED)
+val DarkSurface = Color(0xFF0A0A0A)         // Sehr dunkles Grau
+val DarkSurfaceVariant = Color(0xFF141414)  // Dunkles Grau
+val DarkSurfaceElevated = Color(0xFF1E1E1E) // Elevated Surface
 val DarkOnSurface = Color(0xFFE8E8F0)
 val DarkOnSurfaceVariant = Color(0xFFB8B8C8)
 

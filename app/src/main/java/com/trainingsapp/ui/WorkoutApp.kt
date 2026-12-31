@@ -325,8 +325,12 @@ fun GradientTopAppBar(viewModel: WorkoutViewModel? = null) {
                 val streak = viewModel.getCurrentStreak()
                 if (streak > 0) {
                     Surface(
-                        color = OrangePrimary.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(12.dp)
+                        color = OrangePrimary.copy(alpha = 0.3f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = androidx.compose.foundation Border(
+                            width = 1.dp,
+                            color = OrangePrimary.copy(alpha = 0.5f)
+                        )
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -338,7 +342,7 @@ fun GradientTopAppBar(viewModel: WorkoutViewModel? = null) {
                                 "$streak",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = OrangePrimary
+                                color = OrangeLight
                             )
                         }
                     }
