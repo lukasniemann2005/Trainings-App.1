@@ -174,6 +174,8 @@ fun WorkoutApp(viewModel: WorkoutViewModel = viewModel()) {
 
 @Composable
 fun TrainingScreen(viewModel: WorkoutViewModel) {
+    var selectedMuscleGroup by remember { mutableStateOf<MuscleGroup?>(null) }
+    
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -217,6 +219,8 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
             item {
                 BodyHeatMap(
                     muscleStats = viewModel.muscleGroupStats,
+                    selectedMuscleGroup = selectedMuscleGroup,
+                    onMuscleGroupClick = { selectedMuscleGroup = it },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -225,7 +229,11 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                     EmptyStateCard()
                 }
             } else {
-                items(viewModel.exerciseIdList, key = { it }) { exerciseId ->
+                val filteredExerciseIds = viewModel.exerciseIdList.filter { exerciseId ->
+                    val exercise = viewModel.getExercise(exerciseId)
+                    selectedMuscleGroup == null || exercise?.muscleGroup == selectedMuscleGroup
+                }
+                items(filteredExerciseIds, key = { it }) { exerciseId ->
                     val exercise = viewModel.getExercise(exerciseId)
                     exercise?.let { ex ->
                         ExerciseCard(
@@ -2122,6 +2130,8 @@ fun formatDate(timestamp: Long): String {
 @Composable
 fun BodyHeatMap(
     muscleStats: Map<MuscleGroup, Int>,
+    selectedMuscleGroup: MuscleGroup? = null,
+    onMuscleGroupClick: (MuscleGroup?) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showBackView by remember { mutableStateOf(false) }
@@ -2168,6 +2178,7 @@ fun BodyHeatMap(
             BodyCanvas(
                 muscleStats = muscleStats,
                 isBackView = showBackView,
+                selectedMuscleGroup = selectedMuscleGroup,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp)
@@ -2175,16 +2186,24 @@ fun BodyHeatMap(
             
             Spacer(modifier = Modifier.height(8.dp))
             
-            // Legende
+            // Legende (interaktiv)
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(MuscleGroup.entries.size, key = { MuscleGroup.entries[it].name }) { index ->
                     val muscle = MuscleGroup.entries[index]
                     val count = muscleStats[muscle] ?: 0
+                    val isSelected = selectedMuscleGroup == muscle
                     Surface(
-                        color = if (count > 0) muscle.color.copy(alpha = 0.2f) else Color.Gray.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(12.dp)
+                        color = when {
+                            isSelected -> muscle.color.copy(alpha = 0.4f)
+                            count > 0 -> muscle.color.copy(alpha = 0.2f)
+                            else -> Color.Gray.copy(alpha = 0.1f)
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.clickable {
+                            onMuscleGroupClick(if (isSelected) null else muscle)
+                        }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -2194,7 +2213,7 @@ fun BodyHeatMap(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .background(
-                                        if (count > 0) muscle.color else Color.Gray.copy(alpha = 0.3f),
+                                        if (count > 0 || isSelected) muscle.color else Color.Gray.copy(alpha = 0.3f),
                                         CircleShape
                                     )
                             )
@@ -2202,7 +2221,8 @@ fun BodyHeatMap(
                             Text(
                                 muscle.displayName,
                                 fontSize = 10.sp,
-                                color = if (count > 0) DarkOnSurface else DarkOnSurfaceVariant
+                                color = if (count > 0 || isSelected) DarkOnSurface else DarkOnSurfaceVariant,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )
                             if (count > 0) {
                                 Spacer(modifier = Modifier.width(2.dp))
@@ -2225,6 +2245,7 @@ fun BodyHeatMap(
 fun BodyCanvas(
     muscleStats: Map<MuscleGroup, Int>,
     isBackView: Boolean = false,
+    selectedMuscleGroup: MuscleGroup? = null,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
@@ -2297,7 +2318,7 @@ fun BodyCanvas(
                 cx, w, h, headW, headH, headCY, neckTopY, neckBottomY, neckW,
                 shoulderY, shoulderW, chestY, chestW, waistY, waistW, hipY, hipW,
                 kneeY, ankleY, bodyColor, outlineColor, outlineWidth, highlightAlpha,
-                muscleStats, { text, x, y -> drawCount(text, x, y) }, paint
+                muscleStats, selectedMuscleGroup, { text, x, y -> drawCount(text, x, y) }, paint
             )
         } else {
             // === VORDERANSICHT ===
@@ -2305,7 +2326,7 @@ fun BodyCanvas(
                 cx, w, h, headW, headH, headCY, eyeY, eyeOffset, eyeR, noseY, mouthY,
                 neckTopY, neckBottomY, neckW, shoulderY, shoulderW, chestY, chestW,
                 waistY, waistW, hipY, hipW, kneeY, ankleY, bodyColor, outlineColor,
-                outlineWidth, detailColor, highlightAlpha, muscleStats, { text, x, y -> drawCount(text, x, y) }, paint
+                outlineWidth, detailColor, highlightAlpha, muscleStats, selectedMuscleGroup, { text, x, y -> drawCount(text, x, y) }, paint
             )
         }
     }
@@ -2321,7 +2342,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     waistY: Float, waistW: Float, hipY: Float, hipW: Float,
     kneeY: Float, ankleY: Float,
     bodyColor: Color, outlineColor: Color, outlineWidth: Float, detailColor: Color,
-    highlightAlpha: Float, muscleStats: Map<MuscleGroup, Int>,
+    highlightAlpha: Float, muscleStats: Map<MuscleGroup, Int>, selectedMuscleGroup: MuscleGroup?,
     drawCount: (String, Float, Float) -> Unit, paint: android.graphics.Paint
 ) {
     // Kopf
@@ -2565,59 +2586,73 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
         else -> 1.0f
     }
     
-    // BRUST — anatomisch geformte Pecs
+    // BRUST — anatomisch geformte Pecs (immer mit Outline, Fill bei Daten)
     val brust = muscleStats[MuscleGroup.BRUST] ?: 0
-    if (brust > 0) {
-        val pecColor = MuscleBrust.copy(alpha = getMuscleAlpha(brust))
-        val pecW = chestW * 0.44f
-        val pecH = h * 0.09f
-        val pecY = chestY - pecH * 0.1f
-        
-        val leftPec = androidx.compose.ui.graphics.Path().apply {
-            moveTo(cx - w * 0.006f, pecY + pecH * 0.1f)
-            cubicTo(
-                cx - pecW * 0.3f, pecY - pecH * 0.05f,
-                cx - pecW * 0.85f, pecY + pecH * 0.15f,
-                cx - pecW, pecY + pecH * 0.45f
-            )
-            cubicTo(
-                cx - pecW * 0.95f, pecY + pecH * 0.75f,
-                cx - pecW * 0.6f, pecY + pecH * 0.95f,
-                cx - pecW * 0.3f, pecY + pecH
-            )
-            cubicTo(
-                cx - pecW * 0.15f, pecY + pecH * 0.9f,
-                cx - w * 0.006f, pecY + pecH * 0.6f,
-                cx - w * 0.006f, pecY + pecH * 0.1f
-            )
-            close()
-        }
-        drawPath(leftPec, pecColor)
-        drawPath(leftPec, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-        
-        val rightPec = androidx.compose.ui.graphics.Path().apply {
-            moveTo(cx + w * 0.006f, pecY + pecH * 0.1f)
-            cubicTo(
-                cx + pecW * 0.3f, pecY - pecH * 0.05f,
-                cx + pecW * 0.85f, pecY + pecH * 0.15f,
-                cx + pecW, pecY + pecH * 0.45f
-            )
-            cubicTo(
-                cx + pecW * 0.95f, pecY + pecH * 0.75f,
-                cx + pecW * 0.6f, pecY + pecH * 0.95f,
-                cx + pecW * 0.3f, pecY + pecH
-            )
-            cubicTo(
-                cx + pecW * 0.15f, pecY + pecH * 0.9f,
-                cx + w * 0.006f, pecY + pecH * 0.6f,
-                cx + w * 0.006f, pecY + pecH * 0.1f
-            )
-            close()
-        }
-        drawPath(rightPec, pecColor)
-        drawPath(rightPec, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-        
-        drawCount(brust.toString(), cx, chestY + pecH * 0.5f)
+    val brustSelected = selectedMuscleGroup == MuscleGroup.BRUST
+    val brustAlpha = when {
+        brustSelected -> 1.0f
+        brust > 0 -> getMuscleAlpha(brust)
+        else -> 0f
+    }
+    val brustOutlineAlpha = if (brustSelected) 0.9f else 0.3f
+    val brustOutlineWidth = if (brustSelected) outlineWidth * 2 else outlineWidth
+    
+    val pecW = chestW * 0.44f
+    val pecH = h * 0.09f
+    val pecY = chestY - pecH * 0.1f
+    
+    val leftPec = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - w * 0.006f, pecY + pecH * 0.1f)
+        cubicTo(
+            cx - pecW * 0.3f, pecY - pecH * 0.05f,
+            cx - pecW * 0.85f, pecY + pecH * 0.15f,
+            cx - pecW, pecY + pecH * 0.45f
+        )
+        cubicTo(
+            cx - pecW * 0.95f, pecY + pecH * 0.75f,
+            cx - pecW * 0.6f, pecY + pecH * 0.95f,
+            cx - pecW * 0.3f, pecY + pecH
+        )
+        cubicTo(
+            cx - pecW * 0.15f, pecY + pecH * 0.9f,
+            cx - w * 0.006f, pecY + pecH * 0.6f,
+            cx - w * 0.006f, pecY + pecH * 0.1f
+        )
+        close()
+    }
+    // Fill (nur wenn Daten oder ausgewählt)
+    if (brustAlpha > 0) {
+        drawPath(leftPec, MuscleBrust.copy(alpha = brustAlpha))
+    }
+    // Outline (immer)
+    drawPath(leftPec, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    
+    val rightPec = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx + w * 0.006f, pecY + pecH * 0.1f)
+        cubicTo(
+            cx + pecW * 0.3f, pecY - pecH * 0.05f,
+            cx + pecW * 0.85f, pecY + pecH * 0.15f,
+            cx + pecW, pecY + pecH * 0.45f
+        )
+        cubicTo(
+            cx + pecW * 0.95f, pecY + pecH * 0.75f,
+            cx + pecW * 0.6f, pecY + pecH * 0.95f,
+            cx + pecW * 0.3f, pecY + pecH
+        )
+        cubicTo(
+            cx + pecW * 0.15f, pecY + pecH * 0.9f,
+            cx + w * 0.006f, pecY + pecH * 0.6f,
+            cx + w * 0.006f, pecY + pecH * 0.1f
+        )
+        close()
+    }
+    if (brustAlpha > 0) {
+        drawPath(rightPec, MuscleBrust.copy(alpha = brustAlpha))
+    }
+    drawPath(rightPec, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    
+    if (brust > 0 || brustSelected) {
+        drawCount(if (brust > 0) brust.toString() else "", cx, chestY + pecH * 0.5f)
     }
     
     // BAUCH — Six-Pack
@@ -2835,7 +2870,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     waistY: Float, waistW: Float, hipY: Float, hipW: Float,
     kneeY: Float, ankleY: Float,
     bodyColor: Color, outlineColor: Color, outlineWidth: Float, highlightAlpha: Float,
-    muscleStats: Map<MuscleGroup, Int>,
+    muscleStats: Map<MuscleGroup, Int>, selectedMuscleGroup: MuscleGroup?,
     drawCount: (String, Float, Float) -> Unit, paint: android.graphics.Paint
 ) {
     // Helper: Alpha basierend auf Set-Anzahl (Gradient-Fill)
