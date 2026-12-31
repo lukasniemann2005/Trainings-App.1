@@ -3574,11 +3574,12 @@ fun CreateCustomExerciseDialog(
                     }
                     Button(
                         onClick = {
-                            if (name.isNotBlank() && selectedMuscleGroup != null) {
+                            val muscleGroup = selectedMuscleGroup
+                            if (name.isNotBlank() && muscleGroup != null) {
                                 val exercise = Exercise(
                                     id = "custom_${System.currentTimeMillis()}",
                                     name = name,
-                                    muscleGroup = selectedMuscleGroup,
+                                    muscleGroup = muscleGroup,
                                     description = description,
                                     isCustom = true
                                 )
