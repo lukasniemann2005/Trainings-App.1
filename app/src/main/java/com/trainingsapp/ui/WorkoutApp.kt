@@ -327,7 +327,7 @@ fun GradientTopAppBar(viewModel: WorkoutViewModel? = null) {
                     Surface(
                         color = OrangePrimary.copy(alpha = 0.3f),
                         shape = RoundedCornerShape(12.dp),
-                        border = androidx.compose.foundation Border(
+                        border = androidx.compose.foundation.Border(
                             width = 1.dp,
                             color = OrangePrimary.copy(alpha = 0.5f)
                         )
