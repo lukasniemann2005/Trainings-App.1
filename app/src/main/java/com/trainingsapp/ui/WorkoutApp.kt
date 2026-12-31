@@ -2690,16 +2690,35 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // ARME (lang, schlank)
     val leftArm = androidx.compose.ui.graphics.Path().apply {
         val shoulderX = cx - shoulderW / 2
-        val armAngle = 0.4f // Seitliche Abspreizung (~25 Grad)
+        val armAngle = 0.35f // Seitliche Abspreizung (~20 Grad)
         val elbowX = shoulderX - armLen * armAngle * 0.5f
         val handX = shoulderX - armLen * armAngle
-        // Gerade Arm-Linie mit leichter Krümmung
-        moveTo(shoulderX + armW * 0.35f, armTopY)
-        lineTo(elbowX - armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(handX - armW * 0.2f, armTopY + armLen)
-        lineTo(handX + armW * 0.35f, armTopY + armLen)
-        lineTo(elbowX + armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(shoulderX + armW * 0.35f, armTopY)
+        // Realistische Armform: natürliche Krümmung, muskulös
+        moveTo(shoulderX + armW * 0.4f, armTopY)
+        // Oberer Arm (Bizeps) - natürliche Krümmung nach außen
+        cubicTo(
+            shoulderX - armW * 0.2f, armTopY + armLen * 0.15f,
+            elbowX - armW * 0.6f, armTopY + armLen * 0.35f,
+            elbowX - armW * 0.4f, armTopY + armLen * 0.5f
+        )
+        // Unterer Arm (Unterarm) - schmaler werdend
+        cubicTo(
+            elbowX - armW * 0.3f, armTopY + armLen * 0.65f,
+            handX - armW * 0.2f, armTopY + armLen * 0.85f,
+            handX - armW * 0.15f, armTopY + armLen
+        )
+        lineTo(handX + armW * 0.3f, armTopY + armLen)
+        // Rückweg (innen)
+        cubicTo(
+            handX + armW * 0.2f, armTopY + armLen * 0.85f,
+            elbowX + armW * 0.2f, armTopY + armLen * 0.65f,
+            elbowX + armW * 0.3f, armTopY + armLen * 0.5f
+        )
+        cubicTo(
+            elbowX + armW * 0.4f, armTopY + armLen * 0.35f,
+            shoulderX + armW * 0.2f, armTopY + armLen * 0.15f,
+            shoulderX + armW * 0.4f, armTopY
+        )
         close()
     }
     drawPath(leftArm, bodyColor)
@@ -2707,16 +2726,35 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     
     val rightArm = androidx.compose.ui.graphics.Path().apply {
         val shoulderX = cx + shoulderW / 2
-        val armAngle = 0.4f // Seitliche Abspreizung (~25 Grad)
+        val armAngle = 0.35f // Seitliche Abspreizung (~20 Grad)
         val elbowX = shoulderX + armLen * armAngle * 0.5f
         val handX = shoulderX + armLen * armAngle
-        // Gerade Arm-Linie mit leichter Krümmung
-        moveTo(shoulderX - armW * 0.35f, armTopY)
-        lineTo(elbowX + armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(handX + armW * 0.2f, armTopY + armLen)
-        lineTo(handX - armW * 0.35f, armTopY + armLen)
-        lineTo(elbowX - armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(shoulderX - armW * 0.35f, armTopY)
+        // Realistische Armform: natürliche Krümmung, muskulös
+        moveTo(shoulderX - armW * 0.4f, armTopY)
+        // Oberer Arm (Bizeps) - natürliche Krümmung nach außen
+        cubicTo(
+            shoulderX + armW * 0.2f, armTopY + armLen * 0.15f,
+            elbowX + armW * 0.6f, armTopY + armLen * 0.35f,
+            elbowX + armW * 0.4f, armTopY + armLen * 0.5f
+        )
+        // Unterer Arm (Unterarm) - schmaler werdend
+        cubicTo(
+            elbowX + armW * 0.3f, armTopY + armLen * 0.65f,
+            handX + armW * 0.2f, armTopY + armLen * 0.85f,
+            handX + armW * 0.15f, armTopY + armLen
+        )
+        lineTo(handX - armW * 0.3f, armTopY + armLen)
+        // Rückweg (innen)
+        cubicTo(
+            handX - armW * 0.2f, armTopY + armLen * 0.85f,
+            elbowX - armW * 0.2f, armTopY + armLen * 0.65f,
+            elbowX - armW * 0.3f, armTopY + armLen * 0.5f
+        )
+        cubicTo(
+            elbowX - armW * 0.4f, armTopY + armLen * 0.35f,
+            shoulderX - armW * 0.2f, armTopY + armLen * 0.15f,
+            shoulderX - armW * 0.4f, armTopY
+        )
         close()
     }
     drawPath(rightArm, bodyColor)
@@ -2729,7 +2767,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val fingerW = handW * 0.11f
     val fingerLengths = floatArrayOf(0.5f, 0.65f, 0.75f, 0.7f, 0.6f)
     
-    val leftHandX = cx - shoulderW / 2 - armLen * 0.4f
+    val leftHandX = cx - shoulderW / 2 - armLen * 0.35f
     drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
     drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     for (i in 0..4) {
@@ -2741,7 +2779,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
     drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    val rightHandX = cx + shoulderW / 2 + armLen * 0.4f
+    val rightHandX = cx + shoulderW / 2 + armLen * 0.35f
     drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
     drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     for (i in 0..4) {
@@ -3230,16 +3268,35 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedBackVie
     // ARME
     val leftArm = androidx.compose.ui.graphics.Path().apply {
         val shoulderX = cx - shoulderW / 2
-        val armAngle = 0.4f // Seitliche Abspreizung (~25 Grad)
+        val armAngle = 0.35f // Seitliche Abspreizung (~20 Grad)
         val elbowX = shoulderX - armLen * armAngle * 0.5f
         val handX = shoulderX - armLen * armAngle
-        // Gerade Arm-Linie mit leichter Krümmung
-        moveTo(shoulderX + armW * 0.35f, armTopY)
-        lineTo(elbowX - armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(handX - armW * 0.2f, armTopY + armLen)
-        lineTo(handX + armW * 0.35f, armTopY + armLen)
-        lineTo(elbowX + armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(shoulderX + armW * 0.35f, armTopY)
+        // Realistische Armform: natürliche Krümmung, muskulös
+        moveTo(shoulderX + armW * 0.4f, armTopY)
+        // Oberer Arm (Bizeps) - natürliche Krümmung nach außen
+        cubicTo(
+            shoulderX - armW * 0.2f, armTopY + armLen * 0.15f,
+            elbowX - armW * 0.6f, armTopY + armLen * 0.35f,
+            elbowX - armW * 0.4f, armTopY + armLen * 0.5f
+        )
+        // Unterer Arm (Unterarm) - schmaler werdend
+        cubicTo(
+            elbowX - armW * 0.3f, armTopY + armLen * 0.65f,
+            handX - armW * 0.2f, armTopY + armLen * 0.85f,
+            handX - armW * 0.15f, armTopY + armLen
+        )
+        lineTo(handX + armW * 0.3f, armTopY + armLen)
+        // Rückweg (innen)
+        cubicTo(
+            handX + armW * 0.2f, armTopY + armLen * 0.85f,
+            elbowX + armW * 0.2f, armTopY + armLen * 0.65f,
+            elbowX + armW * 0.3f, armTopY + armLen * 0.5f
+        )
+        cubicTo(
+            elbowX + armW * 0.4f, armTopY + armLen * 0.35f,
+            shoulderX + armW * 0.2f, armTopY + armLen * 0.15f,
+            shoulderX + armW * 0.4f, armTopY
+        )
         close()
     }
     drawPath(leftArm, bodyColor)
@@ -3247,16 +3304,35 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedBackVie
     
     val rightArm = androidx.compose.ui.graphics.Path().apply {
         val shoulderX = cx + shoulderW / 2
-        val armAngle = 0.4f // Seitliche Abspreizung (~25 Grad)
+        val armAngle = 0.35f // Seitliche Abspreizung (~20 Grad)
         val elbowX = shoulderX + armLen * armAngle * 0.5f
         val handX = shoulderX + armLen * armAngle
-        // Gerade Arm-Linie mit leichter Krümmung
-        moveTo(shoulderX - armW * 0.35f, armTopY)
-        lineTo(elbowX + armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(handX + armW * 0.2f, armTopY + armLen)
-        lineTo(handX - armW * 0.35f, armTopY + armLen)
-        lineTo(elbowX - armW * 0.35f, armTopY + armLen * 0.5f)
-        lineTo(shoulderX - armW * 0.35f, armTopY)
+        // Realistische Armform: natürliche Krümmung, muskulös
+        moveTo(shoulderX - armW * 0.4f, armTopY)
+        // Oberer Arm (Bizeps) - natürliche Krümmung nach außen
+        cubicTo(
+            shoulderX + armW * 0.2f, armTopY + armLen * 0.15f,
+            elbowX + armW * 0.6f, armTopY + armLen * 0.35f,
+            elbowX + armW * 0.4f, armTopY + armLen * 0.5f
+        )
+        // Unterer Arm (Unterarm) - schmaler werdend
+        cubicTo(
+            elbowX + armW * 0.3f, armTopY + armLen * 0.65f,
+            handX + armW * 0.2f, armTopY + armLen * 0.85f,
+            handX + armW * 0.15f, armTopY + armLen
+        )
+        lineTo(handX - armW * 0.3f, armTopY + armLen)
+        // Rückweg (innen)
+        cubicTo(
+            handX - armW * 0.2f, armTopY + armLen * 0.85f,
+            elbowX - armW * 0.2f, armTopY + armLen * 0.65f,
+            elbowX - armW * 0.3f, armTopY + armLen * 0.5f
+        )
+        cubicTo(
+            elbowX - armW * 0.4f, armTopY + armLen * 0.35f,
+            shoulderX - armW * 0.2f, armTopY + armLen * 0.15f,
+            shoulderX - armW * 0.4f, armTopY
+        )
         close()
     }
     drawPath(rightArm, bodyColor)
@@ -3269,7 +3345,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedBackVie
     val fingerW = handW * 0.11f
     val fingerLengths = floatArrayOf(0.5f, 0.65f, 0.75f, 0.7f, 0.6f)
     
-    val leftHandX = cx - shoulderW / 2 - armLen * 0.4f
+    val leftHandX = cx - shoulderW / 2 - armLen * 0.35f
     drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
     drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     for (i in 0..4) {
@@ -3281,7 +3357,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedBackVie
     drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
     drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    val rightHandX = cx + shoulderW / 2 + armLen * 0.4f
+    val rightHandX = cx + shoulderW / 2 + armLen * 0.35f
     drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
     drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     for (i in 0..4) {
