@@ -2238,6 +2238,36 @@ fun BodyHeatMap(
                     }
                 }
             }
+            
+            Spacer(modifier = Modifier.height(8.dp))
+            
+            // Heatmap Legend (Farbskala Low → High)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Low", fontSize = 9.sp, color = DarkOnSurfaceVariant)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(8.dp)
+                        .padding(horizontal = 8.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color(0xFF3B82F6),
+                                    Color(0xFF10B981),
+                                    Color(0xFFF59E0B),
+                                    Color(0xFFF97316),
+                                    Color(0xFFEF4444)
+                                )
+                            ),
+                            RoundedCornerShape(4.dp)
+                        )
+                )
+                Text("High", fontSize = 9.sp, color = DarkOnSurfaceVariant)
+            }
         }
     }
 }
@@ -2415,6 +2445,18 @@ fun BodyCanvas(
     selectedMuscleGroup: MuscleGroup? = null,
     modifier: Modifier = Modifier
 ) {
+    // Pulsing-Animation für ausgewählte Muskelgruppe
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.6f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_alpha"
+    )
+    
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
