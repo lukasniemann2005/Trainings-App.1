@@ -3748,7 +3748,7 @@ fun WorkoutTimeHeatmap(viewModel: WorkoutViewModel) {
                         days.indices.forEach { dayIdx ->
                             val duration = heatmapData[Pair(dayIdx, hour)] ?: 0f
                             val intensity = if (maxDuration > 0) duration / maxDuration else 0f
-                            val bubbleSize = (intensity * 20.dp).coerceAtLeast(4.dp)
+                            val bubbleSize = if (intensity * 20f < 4f) 4.dp else (intensity * 20).dp
                             val bubbleColor = when {
                                 intensity <= 0f -> Color.Gray.copy(alpha = 0.1f)
                                 intensity < 0.3f -> Color(0xFF3B82F6).copy(alpha = 0.4f)
