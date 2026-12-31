@@ -9,7 +9,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1680,7 +1679,7 @@ fun HistorySessionCard(session: WorkoutSession, viewModel: WorkoutViewModel) {
         Column(
             modifier = Modifier
                 .padding(16.dp)
-                .animateContentSize()
+                .androidx.compose.foundation.layout.animateContentSize()
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
