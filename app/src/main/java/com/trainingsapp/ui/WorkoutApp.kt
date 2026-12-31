@@ -236,7 +236,7 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                     }
                 }
                 items(filteredExerciseIds, key = { it }) { exerciseId ->
-                    val exercise = remember(exerciseId) { viewModel.getExercise(exerciseId) }
+                    val exercise = viewModel.getExercise(exerciseId)
                     exercise?.let { ex ->
                         ExerciseCard(
                             exercise = ex,
