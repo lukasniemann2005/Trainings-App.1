@@ -9,6 +9,7 @@ object WorkoutDefaults {
     const val DEFAULT_RPE = 7
     const val DEFAULT_REST_SECONDS = 90
     const val MILLIS_PER_MINUTE = 60000L
+    const val MILLIS_PER_DAY = 86400000L
     const val EPLEY_REP_DIVISOR = 30f
 }
 
