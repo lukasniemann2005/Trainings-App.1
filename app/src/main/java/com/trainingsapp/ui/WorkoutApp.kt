@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -715,29 +716,18 @@ fun ExerciseCard(
                     }
                 }
                 
-                // Auto-Timer Switch (kompakt)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        Icons.Default.Timer,
-                        contentDescription = "Auto-Timer",
-                        tint = if (autoTimerEnabled) VioletLight else DarkOnSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
+                // Auto-Timer Switch (kompakt, nur Switch ohne Icon)
+                Switch(
+                    checked = autoTimerEnabled,
+                    onCheckedChange = { autoTimerEnabled = it },
+                    modifier = Modifier.size(width = 32.dp, height = 18.dp),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = VioletPrimary,
+                        checkedTrackColor = VioletPrimary.copy(alpha = 0.3f),
+                        uncheckedThumbColor = DarkOnSurfaceVariant,
+                        uncheckedTrackColor = Color(0xFF3A3A5A)
                     )
-                    Switch(
-                        checked = autoTimerEnabled,
-                        onCheckedChange = { autoTimerEnabled = it },
-                        modifier = Modifier.size(width = 36.dp, height = 20.dp),
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = VioletPrimary,
-                            checkedTrackColor = VioletPrimary.copy(alpha = 0.3f),
-                            uncheckedThumbColor = DarkOnSurfaceVariant,
-                            uncheckedTrackColor = Color(0xFF3A3A5A)
-                        )
-                    )
-                }
+                )
             }
             
             Spacer(modifier = Modifier.height(12.dp))
@@ -763,11 +753,9 @@ fun ExerciseCard(
                 SetRow(
                     set = set,
                     lastWeight = lastWeight,
+                    autoTimerEnabled = autoTimerEnabled,
                     onUpdate = { weight, reps, rpe ->
                         onUpdateSet(set.id, weight, reps, rpe)
-                        if (autoTimerEnabled && weight > 0 && reps > 0) {
-                            onStartRestTimer(set.restSeconds)
-                        }
                     },
                     onRemove = { onRemoveSet(set.id) },
                     onRestTimer = { onStartRestTimer(set.restSeconds) },
@@ -800,6 +788,7 @@ fun ExerciseCard(
 fun SetRow(
     set: WorkoutSet,
     lastWeight: Float = 0f,
+    autoTimerEnabled: Boolean = false,
     onUpdate: (Float, Int, Int) -> Unit,
     onRemove: () -> Unit,
     onRestTimer: () -> Unit,
@@ -888,7 +877,17 @@ fun SetRow(
                         Text("kg", fontSize = 10.sp)
                     }
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { focusState ->
+                        if (!focusState.isFocused && autoTimerEnabled) {
+                            val w = weight.toFloatOrNull()
+                            val r = reps.toIntOrNull()
+                            if (w != null && w > 0 && r != null && r > 0) {
+                                onRestTimer()
+                            }
+                        }
+                    },
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -914,7 +913,17 @@ fun SetRow(
                     }
                 },
                 placeholder = { Text("Wdh", fontSize = 10.sp) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { focusState ->
+                        if (!focusState.isFocused && autoTimerEnabled) {
+                            val w = weight.toFloatOrNull()
+                            val r = reps.toIntOrNull()
+                            if (w != null && w > 0 && r != null && r > 0) {
+                                onRestTimer()
+                            }
+                        }
+                    },
                 singleLine = true,
                 textStyle = LocalTextStyle.current.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -947,7 +956,7 @@ fun SetRow(
                         .minimumInteractiveComponentSize()
                 ) {
                     Icon(
-                        Icons.Default.Note,
+                        Icons.Default.Edit,
                         contentDescription = "Notiz",
                         tint = if (showNoteField || set.note.isNotEmpty()) OrangePrimary else DarkOnSurfaceVariant,
                         modifier = Modifier.size(16.dp)
@@ -2138,23 +2147,22 @@ fun BodyHeatMap(
                     color = OrangePrimary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    IconButton(
-                        onClick = { showBackView = !showBackView },
-                        modifier = Modifier.size(36.dp)
+                    Surface(
+                        color = VioletPrimary.copy(alpha = 0.15f),
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clickable { showBackView = !showBackView }
                     ) {
-                        Icon(
-                            if (showBackView) Icons.Default.Person else Icons.Default.SwapHoriz,
-                            contentDescription = if (showBackView) "Zur Vorderansicht" else "Zur Rückansicht",
-                            tint = VioletPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.SwapHoriz,
+                                contentDescription = if (showBackView) "Zur Vorderansicht" else "Zur Rückansicht",
+                                tint = VioletLight,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = null,
-                        tint = VioletPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
