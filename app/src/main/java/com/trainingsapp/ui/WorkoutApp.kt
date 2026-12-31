@@ -983,27 +983,33 @@ fun SetRow(
         }
         
         // Notiz-Feld (expandierbar)
-        if (showNoteField) {
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
-                value = note,
-                onValueChange = {
-                    note = it
-                    onUpdateNote(it)
-                },
-                placeholder = { Text("Notiz zu diesem Satz...", fontSize = 11.sp) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = OrangePrimary.copy(alpha = 0.5f),
-                    unfocusedBorderColor = Color(0xFF2A2A4A),
-                    focusedTextColor = DarkOnSurface,
-                    unfocusedTextColor = DarkOnSurfaceVariant,
-                    cursorColor = OrangePrimary
-                ),
-                shape = RoundedCornerShape(12.dp)
-            )
+        AnimatedVisibility(
+            visible = showNoteField,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Column {
+                Spacer(modifier = Modifier.height(4.dp))
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = {
+                        note = it
+                        onUpdateNote(it)
+                    },
+                    placeholder = { Text("Notiz zu diesem Satz...", fontSize = 11.sp) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    textStyle = LocalTextStyle.current.copy(fontSize = 12.sp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OrangePrimary.copy(alpha = 0.5f),
+                        unfocusedBorderColor = Color(0xFF2A2A4A),
+                        focusedTextColor = DarkOnSurface,
+                        unfocusedTextColor = DarkOnSurfaceVariant,
+                        cursorColor = OrangePrimary
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
         }
     }
 }
@@ -1656,7 +1662,11 @@ fun HistorySessionCard(session: WorkoutSession, viewModel: WorkoutViewModel) {
         shape = RoundedCornerShape(20.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .animateContentSize()
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1682,32 +1692,38 @@ fun HistorySessionCard(session: WorkoutSession, viewModel: WorkoutViewModel) {
                 )
             }
             
-            if (expanded) {
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = Color(0xFF2A2A4A))
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                // Übungen in dieser Session
-                val exercisesById = session.sets.groupBy { it.exerciseId }
-                exercisesById.forEach { (exerciseId, sets) ->
-                    val exercise = viewModel.getExercise(exerciseId)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            exercise?.name ?: exerciseId,
-                            fontSize = 13.sp,
-                            color = DarkOnSurface,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            "${sets.size} Sätze · ${"%.0f".format(sets.maxOfOrNull { it.weight } ?: 0f)} kg max",
-                            fontSize = 12.sp,
-                            color = exercise?.muscleGroup?.color ?: DarkOnSurfaceVariant
-                        )
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = Color(0xFF2A2A4A))
+                    Spacer(modifier = Modifier.height(12.dp))
+                    
+                    // Übungen in dieser Session
+                    val exercisesById = session.sets.groupBy { it.exerciseId }
+                    exercisesById.forEach { (exerciseId, sets) ->
+                        val exercise = viewModel.getExercise(exerciseId)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                exercise?.name ?: exerciseId,
+                                fontSize = 13.sp,
+                                color = DarkOnSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                "${sets.size} Sätze · ${"%.0f".format(sets.maxOfOrNull { it.weight } ?: 0f)} kg max",
+                                fontSize = 12.sp,
+                                color = exercise?.muscleGroup?.color ?: DarkOnSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
