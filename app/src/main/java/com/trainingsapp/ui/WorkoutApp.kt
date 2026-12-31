@@ -891,7 +891,7 @@ fun SetRow(
                     unfocusedTextColor = DarkOnSurface,
                     cursorColor = OrangePrimary
                 ),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
             )
             
             // Wiederholungen Input
@@ -916,7 +916,7 @@ fun SetRow(
                     unfocusedTextColor = DarkOnSurface,
                     cursorColor = VioletPrimary
                 ),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
             )
             
             // PR Badge (kompakt als Overlay)
@@ -1063,7 +1063,7 @@ fun AddExerciseDialog(
                             )
                         )
                     }
-                    items(MuscleGroup.entries.size) { index ->
+                    items(MuscleGroup.entries.size, key = { MuscleGroup.entries[it].name }) { index ->
                         val muscle = MuscleGroup.entries[index]
                         FilterChip(
                             selected = selectedMuscleGroup == muscle,
@@ -1100,7 +1100,7 @@ fun AddExerciseDialog(
                         unfocusedTextColor = DarkOnSurface,
                         cursorColor = OrangePrimary
                     ),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(16.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 
@@ -1914,7 +1914,7 @@ fun CreateRoutineDialog(
                         focusedTextColor = DarkOnSurface,
                         unfocusedTextColor = DarkOnSurface
                     ),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(16.dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 
@@ -2150,7 +2150,7 @@ fun BodyHeatMap(
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(MuscleGroup.entries.size) { index ->
+                items(MuscleGroup.entries.size, key = { MuscleGroup.entries[it].name }) { index ->
                     val muscle = MuscleGroup.entries[index]
                     val count = muscleStats[muscle] ?: 0
                     Surface(
@@ -3397,7 +3397,7 @@ fun CreateCustomExerciseDialog(
                         focusedTextColor = DarkOnSurface,
                         unfocusedTextColor = DarkOnSurface
                     ),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(16.dp)
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 
@@ -3412,14 +3412,14 @@ fun CreateCustomExerciseDialog(
                         focusedTextColor = DarkOnSurface,
                         unfocusedTextColor = DarkOnSurface
                     ),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(16.dp)
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 
                 Text("Muskelgruppe:", fontSize = 13.sp, color = DarkOnSurfaceVariant)
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(MuscleGroup.entries.size) { index ->
+                    items(MuscleGroup.entries.size, key = { MuscleGroup.entries[it].name }) { index ->
                         val muscle = MuscleGroup.entries[index]
                         FilterChip(
                             selected = selectedMuscleGroup == muscle,
