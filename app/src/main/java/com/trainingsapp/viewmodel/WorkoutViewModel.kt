@@ -36,6 +36,27 @@ class WorkoutViewModel : ViewModel() {
     var customExercises by mutableStateOf<List<Exercise>>(emptyList())
         private set
     
+    // === GAMIFICATION ===
+    var totalXP by mutableStateOf(0)
+        private set
+    
+    fun getCurrentLevel(): Int = totalXP / 100 + 1
+    
+    fun getXPForNextLevel(): Int = (getCurrentLevel()) * 100
+    
+    fun getMilestones(): List<Pair<String, Boolean>> = listOf(
+        "Erstes Workout" to (workoutHistory.size >= 1),
+        "10 Workouts" to (workoutHistory.size >= 10),
+        "50 Workouts" to (workoutHistory.size >= 50),
+        "100 Workouts" to (workoutHistory.size >= 100),
+        "7-Tage Streak" to (getCurrentStreak() >= 7),
+        "30-Tage Streak" to (getCurrentStreak() >= 30)
+    )
+    
+    fun addXP(amount: Int) {
+        totalXP += amount
+    }
+    
     // Map für O(1) Lookup der custom exercises (wird bei Änderung neu erstellt)
     private var customExercisesMap by mutableStateOf<Map<String, Exercise>>(emptyMap())
     
@@ -83,6 +104,7 @@ class WorkoutViewModel : ViewModel() {
                 }
             )
         }, recalculateCaches = false)
+        addXP(10) // 10 XP pro Set-Update
     }
     
     fun updateSetType(setId: String, setType: SetType) {
@@ -145,6 +167,7 @@ class WorkoutViewModel : ViewModel() {
             updateHistoryIndex()
             currentSession = WorkoutSession()
             updateCaches()
+            addXP(50) // 50 XP pro Workout
         }
     }
     

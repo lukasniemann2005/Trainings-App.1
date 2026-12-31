@@ -320,30 +320,56 @@ fun GradientTopAppBar(viewModel: WorkoutViewModel? = null) {
                     color = DarkOnSurfaceVariant
                 )
             }
-            // Streak Badge
+            // Streak Badge + Level
             if (viewModel != null) {
-                val streak = viewModel.getCurrentStreak()
-                if (streak > 0) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Level Badge
                     Surface(
-                        color = OrangePrimary.copy(alpha = 0.3f),
+                        color = VioletPrimary.copy(alpha = 0.3f),
                         shape = RoundedCornerShape(12.dp),
                         border = androidx.compose.foundation.BorderStroke(
                             width = 1.dp,
-                            color = OrangePrimary.copy(alpha = 0.5f)
+                            color = VioletPrimary.copy(alpha = 0.5f)
                         )
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("🔥", fontSize = 14.sp)
+                            Text("⭐", fontSize = 14.sp)
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                "$streak",
+                                "Lvl ${viewModel.getCurrentLevel()}",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = OrangeLight
+                                color = VioletLight
                             )
+                        }
+                    }
+                    // Streak Badge
+                    val streak = viewModel.getCurrentStreak()
+                    if (streak > 0) {
+                        Surface(
+                            color = OrangePrimary.copy(alpha = 0.3f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(
+                                width = 1.dp,
+                                color = OrangePrimary.copy(alpha = 0.5f)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("🔥", fontSize = 14.sp)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    "$streak",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OrangeLight
+                                )
+                            }
                         }
                     }
                 }
