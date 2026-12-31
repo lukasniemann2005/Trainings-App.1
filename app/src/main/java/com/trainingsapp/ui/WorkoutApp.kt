@@ -2242,8 +2242,6 @@ fun BodyHeatMap(
     }
 }
 
-@Composable
-
 // === SVG PATH PARSER ===
 // Parst SVG Path Data Strings (M, L, C, Q, Z Befehle) und rendert sie auf dem Canvas
 
@@ -2259,7 +2257,7 @@ sealed class SvgCommand {
 
 fun parseSvgPath(d: String, scaleX: Float = 1f, scaleY: Float = 1f, offsetX: Float = 0f, offsetY: Float = 0f): SvgPath {
     val commands = mutableListOf<SvgCommand>()
-    val tokens = d.trim().split(Regex("\s+"))
+    val tokens = d.trim().split(Regex("\\s+"))
     var i = 0
     
     fun parseFloat(s: String): Float = s.toFloatOrNull() ?: 0f
@@ -2373,6 +2371,7 @@ object MuscleSvgData {
 }
 
 
+@Composable
 fun BodyCanvas(
     muscleStats: Map<MuscleGroup, Int>,
     isBackView: Boolean = false,
