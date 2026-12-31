@@ -2555,10 +2555,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     
     // === MUSKEL-HIGHLIGHTS (VORDERANSICHT) ===
     
+    // Helper: Alpha basierend auf Set-Anzahl (Gradient-Fill)
+    fun getMuscleAlpha(count: Int): Float = when {
+        count <= 0 -> 0f
+        count == 1 -> 0.4f
+        count == 2 -> 0.55f
+        count == 3 -> 0.7f
+        count == 4 -> 0.85f
+        else -> 1.0f
+    }
+    
     // BRUST — anatomisch geformte Pecs
     val brust = muscleStats[MuscleGroup.BRUST] ?: 0
     if (brust > 0) {
-        val pecColor = MuscleBrust.copy(alpha = highlightAlpha)
+        val pecColor = MuscleBrust.copy(alpha = getMuscleAlpha(brust))
         val pecW = chestW * 0.44f
         val pecH = h * 0.09f
         val pecY = chestY - pecH * 0.1f
@@ -2613,7 +2623,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     // BAUCH — Six-Pack
     val bauch = muscleStats[MuscleGroup.BAUCH] ?: 0
     if (bauch > 0) {
-        val absColor = MuscleBauch.copy(alpha = highlightAlpha)
+        val absColor = MuscleBauch.copy(alpha = getMuscleAlpha(bauch))
         val absW = waistW * 0.26f
         val gapX = w * 0.02f
         val segHeights = listOf(h * 0.038f, h * 0.034f, h * 0.03f)
@@ -2640,7 +2650,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     // SCHULTERN — Deltoide
     val schulter = muscleStats[MuscleGroup.SCHULTERN] ?: 0
     if (schulter > 0) {
-        val deltoidColor = MuscleSchultern.copy(alpha = highlightAlpha)
+        val deltoidColor = MuscleSchultern.copy(alpha = getMuscleAlpha(schulter))
         val deltoidW = w * 0.055f
         val deltoidH = h * 0.05f
         
@@ -2665,7 +2675,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     // ARME — Bizeps
     val arme = muscleStats[MuscleGroup.ARME] ?: 0
     if (arme > 0) {
-        val armColor = MuscleArme.copy(alpha = highlightAlpha)
+        val armColor = MuscleArme.copy(alpha = getMuscleAlpha(arme))
         val bicepW = armW * 0.5f
         val bicepH = armLen * 0.3f
         val bicepY = armTopY + armLen * 0.08f
@@ -2712,7 +2722,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     // BEINE — Quadrizeps
     val beine = muscleStats[MuscleGroup.BEINE] ?: 0
     if (beine > 0) {
-        val quadColor = MuscleBeine.copy(alpha = highlightAlpha)
+        val quadColor = MuscleBeine.copy(alpha = getMuscleAlpha(beine))
         val quadW = hipW * 0.26f
         val quadH = (kneeY - hipY) * 0.55f
         val quadY = hipY + (kneeY - hipY) * 0.12f
@@ -2759,7 +2769,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     // WADEN — Gastrocnemius
     val waden = muscleStats[MuscleGroup.WAENDE] ?: 0
     if (waden > 0) {
-        val calfColor = MuscleWaden.copy(alpha = highlightAlpha)
+        val calfColor = MuscleWaden.copy(alpha = getMuscleAlpha(waden))
         val calfW = hipW * 0.16f
         val calfH = (ankleY - kneeY) * 0.32f
         val calfY = kneeY + (ankleY - kneeY) * 0.14f
@@ -3050,7 +3060,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Trapezius
     if (ruecken > 0) {
-        val trapColor = MuscleRuecken.copy(alpha = highlightAlpha)
+        val trapColor = MuscleRuecken.copy(alpha = getMuscleAlpha(ruecken))
         val trapW = shoulderW * 0.35f
         val trapH = h * 0.06f
         val trapY = shoulderY - h * 0.005f
@@ -3069,7 +3079,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Latissimus dorsi
     if (ruecken > 0) {
-        val latColor = MuscleRuecken.copy(alpha = highlightAlpha * 0.8f)
+        val latColor = MuscleRuecken.copy(alpha = getMuscleAlpha(ruecken) * 0.8f)
         val latW = chestW * 0.38f
         val latH = h * 0.12f
         val latY = chestY + h * 0.02f
@@ -3113,7 +3123,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Erector spinae
     if (ruecken > 0) {
-        val erectorColor = MuscleRuecken.copy(alpha = highlightAlpha * 0.6f)
+        val erectorColor = MuscleRuecken.copy(alpha = getMuscleAlpha(ruecken) * 0.6f)
         val erectorW = waistW * 0.09f
         val erectorH = h * 0.08f
         val erectorY = waistY - h * 0.07f
@@ -3135,7 +3145,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Gluteus
     if (beine > 0) {
-        val gluteColor = MuscleBeine.copy(alpha = highlightAlpha)
+        val gluteColor = MuscleBeine.copy(alpha = getMuscleAlpha(beine))
         val gluteR = hipW * 0.18f
         val gluteY = hipY + h * 0.012f
         val gluteOffset = hipW * 0.22f
@@ -3149,7 +3159,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Hamstrings
     if (beine > 0) {
-        val hamColor = MuscleBeine.copy(alpha = highlightAlpha * 0.7f)
+        val hamColor = MuscleBeine.copy(alpha = getMuscleAlpha(beine) * 0.7f)
         val hamW = hipW * 0.14f
         val hamH = (kneeY - hipY) * 0.42f
         val hamY = hipY + (kneeY - hipY) * 0.16f
@@ -3166,7 +3176,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Waden
     if (waden > 0) {
-        val calfColor = MuscleWaden.copy(alpha = highlightAlpha)
+        val calfColor = MuscleWaden.copy(alpha = getMuscleAlpha(waden))
         val calfW = hipW * 0.16f
         val calfH = (ankleY - kneeY) * 0.3f
         val calfY = kneeY + (ankleY - kneeY) * 0.12f
@@ -3211,7 +3221,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     
     // Trizeps
     if (arme > 0) {
-        val triColor = MuscleArme.copy(alpha = highlightAlpha)
+        val triColor = MuscleArme.copy(alpha = getMuscleAlpha(arme))
         val triW = armW * 0.42f
         val triH = armLen * 0.26f
         val triY = armTopY + armLen * 0.08f
