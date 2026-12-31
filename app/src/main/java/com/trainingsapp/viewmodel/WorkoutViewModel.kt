@@ -44,14 +44,17 @@ class WorkoutViewModel : ViewModel() {
     
     fun getXPForNextLevel(): Int = (getCurrentLevel()) * 100
     
-    fun getMilestones(): List<Pair<String, Boolean>> = listOf(
-        "Erstes Workout" to (workoutHistory.size >= 1),
-        "10 Workouts" to (workoutHistory.size >= 10),
-        "50 Workouts" to (workoutHistory.size >= 50),
-        "100 Workouts" to (workoutHistory.size >= 100),
-        "7-Tage Streak" to (getCurrentStreak() >= 7),
-        "30-Tage Streak" to (getCurrentStreak() >= 30)
-    )
+    fun getMilestones(): List<Pair<String, Boolean>> {
+        val streak = cachedStreak
+        return listOf(
+            "Erstes Workout" to (workoutHistory.size >= 1),
+            "10 Workouts" to (workoutHistory.size >= 10),
+            "50 Workouts" to (workoutHistory.size >= 50),
+            "100 Workouts" to (workoutHistory.size >= 100),
+            "7-Tage Streak" to (streak >= 7),
+            "30-Tage Streak" to (streak >= 30)
+        )
+    }
     
     fun addXP(amount: Int) {
         totalXP += amount
@@ -92,6 +95,7 @@ class WorkoutViewModel : ViewModel() {
     
     fun updateSet(setId: String, weight: Float, reps: Int, rpe: Int) {
         // Wert-Update: Keine Cache-Neuberechnung nötig (Structur unverändert)
+        var validUpdate = false
         updateSession({ session ->
             session.copy(
                 sets = session.sets.map { set ->
@@ -99,12 +103,13 @@ class WorkoutViewModel : ViewModel() {
                         // PR nur setzen wenn weight > current PR, nie zurücksetzen
                         val currentPR = personalRecords[set.exerciseId] ?: 0f
                         val isPR = set.isPersonalRecord || weight > currentPR
+                        validUpdate = weight > 0 && reps > 0
                         set.copy(weight = weight, reps = reps, rpe = rpe, isPersonalRecord = isPR)
                     } else set
                 }
             )
         }, recalculateCaches = false)
-        addXP(10) // 10 XP pro Set-Update
+        if (validUpdate) addXP(10) // 10 XP nur bei gültigen Werten
     }
     
     fun updateSetType(setId: String, setType: SetType) {
@@ -301,8 +306,12 @@ class WorkoutViewModel : ViewModel() {
         return sb.toString()
     }
     
-    // === STREAKS ===
-    fun getCurrentStreak(): Int {
+    // === STREAKS (gecacht für Performance) ===
+    private var cachedStreak by mutableStateOf(0)
+    
+    fun getCurrentStreak(): Int = cachedStreak
+    
+    private fun calculateStreak(): Int {
         if (workoutHistory.isEmpty()) return 0
         
         val cal = java.util.Calendar.getInstance()
@@ -316,8 +325,12 @@ class WorkoutViewModel : ViewModel() {
         val lastWorkoutYear = cal.get(java.util.Calendar.YEAR)
         
         // Streak ist 0 wenn letztes Training nicht heute oder gestern war
-        val yesterday = if (today == 1) 365 else today - 1
-        val yesterdayYear = if (today == 1) todayYear - 1 else todayYear
+        // Schaltjahre berücksichtigen
+        val yesterdayCal = java.util.Calendar.getInstance()
+        yesterdayCal.timeInMillis = System.currentTimeMillis() - WorkoutDefaults.MILLIS_PER_DAY
+        val yesterday = yesterdayCal.get(java.util.Calendar.DAY_OF_YEAR)
+        val yesterdayYear = yesterdayCal.get(java.util.Calendar.YEAR)
+        
         val isTodayOrYesterday = (lastWorkoutDay == today && lastWorkoutYear == todayYear) ||
             (lastWorkoutDay == yesterday && lastWorkoutYear == yesterdayYear)
         if (!isTodayOrYesterday) return 0
@@ -340,8 +353,12 @@ class WorkoutViewModel : ViewModel() {
                 prevDay = day
                 prevYear = year
             } else {
-                val expectedPrevDay = if (prevDay == 1) 365 else prevDay - 1
-                val expectedPrevYear = if (prevDay == 1) prevYear!! - 1 else prevYear
+                // Vorheriger Tag mit Schaltjahr-Berücksichtigung
+                val prevCal = java.util.Calendar.getInstance()
+                prevCal.set(prevYear!!, cal.get(java.util.Calendar.MONTH), prevDay)
+                prevCal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+                val expectedPrevDay = prevCal.get(java.util.Calendar.DAY_OF_YEAR)
+                val expectedPrevYear = prevCal.get(java.util.Calendar.YEAR)
                 if (day == expectedPrevDay && year == expectedPrevYear) {
                     streak++
                     prevDay = day
@@ -364,7 +381,7 @@ class WorkoutViewModel : ViewModel() {
         var remainingPerSide = remaining / 2
         
         for (plate in plateSizes) {
-            val count = (remainingPerSide / plate).toInt()
+            val count = ((remainingPerSide + 0.001f) / plate).toInt() // +0.001 für Float-Rundung
             if (count > 0) {
                 result[plate] = count
                 remainingPerSide -= count * plate
@@ -413,6 +430,8 @@ class WorkoutViewModel : ViewModel() {
         cachedLastWeights = sessionExerciseIds.associateWith { exerciseId ->
             historyIndex[exerciseId]?.firstOrNull()?.weight ?: 0f
         }
+        
+        cachedStreak = calculateStreak()
     }
     
     private fun updateHistoryIndex() {
