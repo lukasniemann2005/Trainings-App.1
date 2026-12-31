@@ -64,6 +64,10 @@ data class WorkoutSession(
     val totalSets: Int get() = sets.size
     val totalWeight: Float get() = sets.sumOf { it.weight.toDouble() * it.reps }.toFloat()
     val totalReps: Int get() = sets.sumOf { it.reps }
+    val totalTrainingLoad: Float get() = sets.sumOf { set ->
+        val rpeFactor = (set.rpe.coerceIn(1, 10)).toDouble() / 10.0
+        set.weight.toDouble() * set.reps * rpeFactor
+    }.toFloat()
     val durationMinutes: Int get() {
         if (sets.isEmpty()) return 0
         val firstSet = sets.minByOrNull { it.timestamp } ?: return 0

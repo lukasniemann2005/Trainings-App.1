@@ -409,6 +409,12 @@ fun GradientBottomBar(viewModel: WorkoutViewModel) {
                     label = "Wdh",
                     color = OrangeLight
                 )
+                StatItem(
+                    icon = Icons.Default.FitnessCenter,
+                    value = "${"%.0f".format(viewModel.currentSession.totalTrainingLoad)}",
+                    label = "Load",
+                    color = Color(0xFFEF4444)
+                )
             }
             
             Spacer(modifier = Modifier.height(12.dp))
