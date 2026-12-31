@@ -2838,6 +2838,16 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     muscleStats: Map<MuscleGroup, Int>,
     drawCount: (String, Float, Float) -> Unit, paint: android.graphics.Paint
 ) {
+    // Helper: Alpha basierend auf Set-Anzahl (Gradient-Fill)
+    fun getMuscleAlpha(count: Int): Float = when {
+        count <= 0 -> 0f
+        count == 1 -> 0.4f
+        count == 2 -> 0.55f
+        count == 3 -> 0.7f
+        count == 4 -> 0.85f
+        else -> 1.0f
+    }
+    
     // Kopf (von hinten)
     val headTopLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2, headCY - headH / 2)
     val headSize = androidx.compose.ui.geometry.Size(headW, headH)
