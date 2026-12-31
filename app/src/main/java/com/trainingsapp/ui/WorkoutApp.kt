@@ -2760,29 +2760,54 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val armOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.ARME) 0.9f else 0.4f
     val armOutlineWidth = if (selectedMuscleGroup == MuscleGroup.ARME) outlineWidth * 2 else outlineWidth
     
-    val bicepW = armW * 0.5f
-    val bicepH = armLen * 0.3f
+    // Bizeps: 2 Köpfe (langer + kurzer Kopf) als separate anatomische Pfade
+    val bicepW = armW * 0.55f
+    val bicepH = armLen * 0.32f
     val bicepY = armTopY + armLen * 0.08f
     
-    val leftBicep = androidx.compose.ui.graphics.Path().apply {
-        val centerX = cx - shoulderW / 2 - armW * 0.18f
-        moveTo(centerX, bicepY)
-        cubicTo(centerX + bicepW * 0.5f, bicepY + bicepH * 0.2f, centerX + bicepW * 0.5f, bicepY + bicepH * 0.8f, centerX, bicepY + bicepH)
-        cubicTo(centerX - bicepW * 0.5f, bicepY + bicepH * 0.8f, centerX - bicepW * 0.5f, bicepY + bicepH * 0.2f, centerX, bicepY)
+    // Linker Arm - Langer Bizeps-Kopf (äußerer)
+    val leftBicepLong = androidx.compose.ui.graphics.Path().apply {
+        val centerX = cx - shoulderW / 2 - armW * 0.22f
+        moveTo(centerX - bicepW * 0.2f, bicepY)
+        cubicTo(centerX - bicepW * 0.6f, bicepY + bicepH * 0.2f, centerX - bicepW * 0.6f, bicepY + bicepH * 0.8f, centerX - bicepW * 0.2f, bicepY + bicepH)
+        cubicTo(centerX + bicepW * 0.1f, bicepY + bicepH * 0.8f, centerX + bicepW * 0.1f, bicepY + bicepH * 0.2f, centerX - bicepW * 0.2f, bicepY)
         close()
     }
-    if (armColor.alpha > 0) drawPath(leftBicep, armColor)
-    drawPath(leftBicep, Color.White.copy(alpha = armOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = armOutlineWidth))
+    if (armColor.alpha > 0) drawPath(leftBicepLong, armColor)
+    drawPath(leftBicepLong, Color.White.copy(alpha = armOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = armOutlineWidth))
     
-    val rightBicep = androidx.compose.ui.graphics.Path().apply {
-        val centerX = cx + shoulderW / 2 + armW * 0.18f
-        moveTo(centerX, bicepY)
-        cubicTo(centerX + bicepW * 0.5f, bicepY + bicepH * 0.2f, centerX + bicepW * 0.5f, bicepY + bicepH * 0.8f, centerX, bicepY + bicepH)
-        cubicTo(centerX - bicepW * 0.5f, bicepY + bicepH * 0.8f, centerX - bicepW * 0.5f, bicepY + bicepH * 0.2f, centerX, bicepY)
+    // Linker Arm - Kurzer Bizeps-Kopf (innerer)
+    val leftBicepShort = androidx.compose.ui.graphics.Path().apply {
+        val centerX = cx - shoulderW / 2 - armW * 0.22f
+        moveTo(centerX + bicepW * 0.2f, bicepY)
+        cubicTo(centerX + bicepW * 0.6f, bicepY + bicepH * 0.2f, centerX + bicepW * 0.6f, bicepY + bicepH * 0.8f, centerX + bicepW * 0.2f, bicepY + bicepH)
+        cubicTo(centerX - bicepW * 0.1f, bicepY + bicepH * 0.8f, centerX - bicepW * 0.1f, bicepY + bicepH * 0.2f, centerX + bicepW * 0.2f, bicepY)
         close()
     }
-    if (armColor.alpha > 0) drawPath(rightBicep, armColor)
-    drawPath(rightBicep, Color.White.copy(alpha = armOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = armOutlineWidth))
+    if (armColor.alpha > 0) drawPath(leftBicepShort, armColor)
+    drawPath(leftBicepShort, Color.White.copy(alpha = armOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = armOutlineWidth))
+    
+    // Rechter Arm - Langer Bizeps-Kopf
+    val rightBicepLong = androidx.compose.ui.graphics.Path().apply {
+        val centerX = cx + shoulderW / 2 + armW * 0.22f
+        moveTo(centerX + bicepW * 0.2f, bicepY)
+        cubicTo(centerX + bicepW * 0.6f, bicepY + bicepH * 0.2f, centerX + bicepW * 0.6f, bicepY + bicepH * 0.8f, centerX + bicepW * 0.2f, bicepY + bicepH)
+        cubicTo(centerX - bicepW * 0.1f, bicepY + bicepH * 0.8f, centerX - bicepW * 0.1f, bicepY + bicepH * 0.2f, centerX + bicepW * 0.2f, bicepY)
+        close()
+    }
+    if (armColor.alpha > 0) drawPath(rightBicepLong, armColor)
+    drawPath(rightBicepLong, Color.White.copy(alpha = armOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = armOutlineWidth))
+    
+    // Rechter Arm - Kurzer Bizeps-Kopf
+    val rightBicepShort = androidx.compose.ui.graphics.Path().apply {
+        val centerX = cx + shoulderW / 2 + armW * 0.22f
+        moveTo(centerX - bicepW * 0.2f, bicepY)
+        cubicTo(centerX - bicepW * 0.6f, bicepY + bicepH * 0.2f, centerX - bicepW * 0.6f, bicepY + bicepH * 0.8f, centerX - bicepW * 0.2f, bicepY + bicepH)
+        cubicTo(centerX + bicepW * 0.1f, bicepY + bicepH * 0.8f, centerX + bicepW * 0.1f, bicepY + bicepH * 0.2f, centerX - bicepW * 0.2f, bicepY)
+        close()
+    }
+    if (armColor.alpha > 0) drawPath(rightBicepShort, armColor)
+    drawPath(rightBicepShort, Color.White.copy(alpha = armOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = armOutlineWidth))
     
     if (arme > 0) drawCount(arme.toString(), cx - shoulderW / 2 - armW * 0.32f, bicepY + bicepH * 0.5f)
     
