@@ -2763,29 +2763,77 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val quadOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BEINE) 0.9f else 0.4f
     val quadOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BEINE) outlineWidth * 2 else outlineWidth
     
-    val quadW = hipW * 0.26f
+    // Quadrizeps: 3 Untersegmente (Rectus femoris, Vastus lateralis, Vastus medialis)
+    val quadW = hipW * 0.28f
     val quadH = (kneeY - hipY) * 0.55f
     val quadY = hipY + (kneeY - hipY) * 0.12f
     
-    val leftQuad = androidx.compose.ui.graphics.Path().apply {
-        val centerX = cx - hipW * 0.3f
-        moveTo(centerX, quadY)
-        cubicTo(centerX - quadW * 0.6f, quadY + quadH * 0.15f, centerX - quadW * 0.6f, quadY + quadH * 0.85f, centerX, quadY + quadH)
-        cubicTo(centerX + quadW * 0.6f, quadY + quadH * 0.85f, centerX + quadW * 0.6f, quadY + quadH * 0.15f, centerX, quadY)
-        close()
-    }
-    if (quadColor.alpha > 0) drawPath(leftQuad, quadColor)
-    drawPath(leftQuad, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    // Linkes Bein (3 Segmente)
+    val leftQuadCenterX = cx - hipW * 0.3f
     
-    val rightQuad = androidx.compose.ui.graphics.Path().apply {
-        val centerX = cx + hipW * 0.3f
-        moveTo(centerX, quadY)
-        cubicTo(centerX + quadW * 0.6f, quadY + quadH * 0.15f, centerX + quadW * 0.6f, quadY + quadH * 0.85f, centerX, quadY + quadH)
-        cubicTo(centerX - quadW * 0.6f, quadY + quadH * 0.85f, centerX - quadW * 0.6f, quadY + quadH * 0.15f, centerX, quadY)
+    // Rectus femoris (mittlerer, langer Segment)
+    val rectusFemoris = androidx.compose.ui.graphics.Path().apply {
+        moveTo(leftQuadCenterX, quadY)
+        cubicTo(leftQuadCenterX - quadW * 0.25f, quadY + quadH * 0.2f, leftQuadCenterX - quadW * 0.25f, quadY + quadH * 0.8f, leftQuadCenterX, quadY + quadH)
+        cubicTo(leftQuadCenterX + quadW * 0.25f, quadY + quadH * 0.8f, leftQuadCenterX + quadW * 0.25f, quadY + quadH * 0.2f, leftQuadCenterX, quadY)
         close()
     }
-    if (quadColor.alpha > 0) drawPath(rightQuad, quadColor)
-    drawPath(rightQuad, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    if (quadColor.alpha > 0) drawPath(rectusFemoris, quadColor)
+    drawPath(rectusFemoris, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    
+    // Vastus lateralis (äußerer Segment)
+    val vastusLateralis = androidx.compose.ui.graphics.Path().apply {
+        moveTo(leftQuadCenterX - quadW * 0.25f, quadY + quadH * 0.1f)
+        cubicTo(leftQuadCenterX - quadW * 0.6f, quadY + quadH * 0.3f, leftQuadCenterX - quadW * 0.6f, quadY + quadH * 0.7f, leftQuadCenterX - quadW * 0.25f, quadY + quadH * 0.9f)
+        lineTo(leftQuadCenterX - quadW * 0.1f, quadY + quadH * 0.8f)
+        cubicTo(leftQuadCenterX - quadW * 0.3f, quadY + quadH * 0.6f, leftQuadCenterX - quadW * 0.3f, quadY + quadH * 0.4f, leftQuadCenterX - quadW * 0.25f, quadY + quadH * 0.1f)
+        close()
+    }
+    if (quadColor.alpha > 0) drawPath(vastusLateralis, quadColor)
+    drawPath(vastusLateralis, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    
+    // Vastus medialis (innerer Segment)
+    val vastusMedialis = androidx.compose.ui.graphics.Path().apply {
+        moveTo(leftQuadCenterX + quadW * 0.25f, quadY + quadH * 0.1f)
+        cubicTo(leftQuadCenterX + quadW * 0.6f, quadY + quadH * 0.3f, leftQuadCenterX + quadW * 0.6f, quadY + quadH * 0.7f, leftQuadCenterX + quadW * 0.25f, quadY + quadH * 0.9f)
+        lineTo(leftQuadCenterX + quadW * 0.1f, quadY + quadH * 0.8f)
+        cubicTo(leftQuadCenterX + quadW * 0.3f, quadY + quadH * 0.6f, leftQuadCenterX + quadW * 0.3f, quadY + quadH * 0.4f, leftQuadCenterX + quadW * 0.25f, quadY + quadH * 0.1f)
+        close()
+    }
+    if (quadColor.alpha > 0) drawPath(vastusMedialis, quadColor)
+    drawPath(vastusMedialis, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    
+    // Rechtes Bein (gespiegelt)
+    val rightQuadCenterX = cx + hipW * 0.3f
+    
+    val rectusFemorisR = androidx.compose.ui.graphics.Path().apply {
+        moveTo(rightQuadCenterX, quadY)
+        cubicTo(rightQuadCenterX - quadW * 0.25f, quadY + quadH * 0.2f, rightQuadCenterX - quadW * 0.25f, quadY + quadH * 0.8f, rightQuadCenterX, quadY + quadH)
+        cubicTo(rightQuadCenterX + quadW * 0.25f, quadY + quadH * 0.8f, rightQuadCenterX + quadW * 0.25f, quadY + quadH * 0.2f, rightQuadCenterX, quadY)
+        close()
+    }
+    if (quadColor.alpha > 0) drawPath(rectusFemorisR, quadColor)
+    drawPath(rectusFemorisR, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    
+    val vastusLateralisR = androidx.compose.ui.graphics.Path().apply {
+        moveTo(rightQuadCenterX + quadW * 0.25f, quadY + quadH * 0.1f)
+        cubicTo(rightQuadCenterX + quadW * 0.6f, quadY + quadH * 0.3f, rightQuadCenterX + quadW * 0.6f, quadY + quadH * 0.7f, rightQuadCenterX + quadW * 0.25f, quadY + quadH * 0.9f)
+        lineTo(rightQuadCenterX + quadW * 0.1f, quadY + quadH * 0.8f)
+        cubicTo(rightQuadCenterX + quadW * 0.3f, quadY + quadH * 0.6f, rightQuadCenterX + quadW * 0.3f, quadY + quadH * 0.4f, rightQuadCenterX + quadW * 0.25f, quadY + quadH * 0.1f)
+        close()
+    }
+    if (quadColor.alpha > 0) drawPath(vastusLateralisR, quadColor)
+    drawPath(vastusLateralisR, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
+    
+    val vastusMedialisR = androidx.compose.ui.graphics.Path().apply {
+        moveTo(rightQuadCenterX - quadW * 0.25f, quadY + quadH * 0.1f)
+        cubicTo(rightQuadCenterX - quadW * 0.6f, quadY + quadH * 0.3f, rightQuadCenterX - quadW * 0.6f, quadY + quadH * 0.7f, rightQuadCenterX - quadW * 0.25f, quadY + quadH * 0.9f)
+        lineTo(rightQuadCenterX - quadW * 0.1f, quadY + quadH * 0.8f)
+        cubicTo(rightQuadCenterX - quadW * 0.3f, quadY + quadH * 0.6f, rightQuadCenterX - quadW * 0.3f, quadY + quadH * 0.4f, rightQuadCenterX - quadW * 0.25f, quadY + quadH * 0.1f)
+        close()
+    }
+    if (quadColor.alpha > 0) drawPath(vastusMedialisR, quadColor)
+    drawPath(vastusMedialisR, Color.White.copy(alpha = quadOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = quadOutlineWidth))
     
     if (beine > 0) drawCount(beine.toString(), cx, hipY + (kneeY - hipY) * 0.38f)
     
