@@ -2254,7 +2254,8 @@ fun BodyCanvas(
         val cx = w / 2
         
         // === REALISTISCHE ANATOMISCHE PROPORTIONEN ===
-        // Basierend auf anatomischen Standards (7.5-Kopf-Regel)
+        // Alle Breiten von h (Höhe) abgeleitet für realistische Proportionen
+        // unabhängig vom Canvas-Aspect-Ratio
         
         // Kopf (größer, realistischer)
         val headH = h * 0.14f
@@ -2273,21 +2274,21 @@ fun BodyCanvas(
         val neckBottomY = neckTopY + headH * 0.18f
         val neckW = headW * 0.42f
         
-        // Schultern (schmaler, natürlicher)
+        // Schultern (~2.5 Kopfbreiten für normal gebauten Menschen)
         val shoulderY = neckBottomY + h * 0.02f
-        val shoulderW = w * 0.36f
+        val shoulderW = h * 0.26f
         
-        // Brust
+        // Brust (~0.20h)
         val chestY = shoulderY + h * 0.08f
-        val chestW = w * 0.26f
+        val chestW = h * 0.20f
         
-        // Taille (sehr schmal für V-Form)
+        // Taille (~0.14h, schmal für V-Form)
         val waistY = chestY + h * 0.10f
-        val waistW = w * 0.14f
+        val waistW = h * 0.14f
         
-        // Hüfte
+        // Hüfte (~0.18h)
         val hipY = waistY + h * 0.08f
-        val hipW = w * 0.20f
+        val hipW = h * 0.18f
         
         // Knie (etwa auf halber Strecke)
         val kneeY = hipY + (h * 0.90f - hipY) * 0.48f
@@ -2436,7 +2437,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Arme (kürzer, muskulöser)
-    val armW = w * 0.055f
+    val armW = h * 0.055f
     val armLen = h * 0.32f
     val armTopY = shoulderY + h * 0.005f
     
@@ -2949,7 +2950,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Arme
-    val armW = w * 0.055f
+    val armW = h * 0.055f
     val armLen = h * 0.32f
     val armTopY = shoulderY + h * 0.005f
     
