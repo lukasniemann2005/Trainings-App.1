@@ -2182,7 +2182,7 @@ fun BodyHeatMap(
                 selectedMuscleGroup = selectedMuscleGroup,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(300.dp)
+                    .height(400.dp)
             )
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -2273,8 +2273,8 @@ fun BodyCanvas(
         val ankleY = h * 0.92f
         
         val bodyColor = Color(0xFF2A2A4A)
-        val outlineColor = Color.White.copy(alpha = 0.4f)
-        val outlineWidth = 1.dp.toPx()
+        val outlineColor = Color.White.copy(alpha = 0.6f)
+        val outlineWidth = 1.5.dp.toPx()
         val detailColor = Color.White.copy(alpha = 0.3f)
         
         val paint = android.graphics.Paint().apply {
@@ -2300,10 +2300,10 @@ fun BodyCanvas(
         
         fun getMuscleAlpha(count: Int): Float = when {
             count <= 0 -> 0f
-            count == 1 -> 0.5f
-            count == 2 -> 0.65f
-            count == 3 -> 0.8f
-            count == 4 -> 0.9f
+            count == 1 -> 0.6f
+            count == 2 -> 0.75f
+            count == 3 -> 0.85f
+            count == 4 -> 0.95f
             else -> 1.0f
         }
         
@@ -2567,7 +2567,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // BRUST (2 Pecs mit Untersegmenten)
     val brust = muscleStats[MuscleGroup.BRUST] ?: 0
     val brustColor = getIntensityColor(brust).copy(alpha = if (selectedMuscleGroup == MuscleGroup.BRUST) 1.0f else getMuscleAlpha(brust))
-    val brustOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BRUST) 0.9f else 0.4f
+    val brustOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BRUST) 1.0f else 0.6f
     val brustOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BRUST) outlineWidth * 2 else outlineWidth
     
     // Pectoralis major: 2 Köpfe (clavicular + sternal) pro Seite
@@ -2622,7 +2622,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // BAUCH (8-Pack mit Einzelsegmenten)
     val bauch = muscleStats[MuscleGroup.BAUCH] ?: 0
     val bauchColor = getIntensityColor(bauch).copy(alpha = if (selectedMuscleGroup == MuscleGroup.BAUCH) 1.0f else getMuscleAlpha(bauch))
-    val bauchOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BAUCH) 0.9f else 0.4f
+    val bauchOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BAUCH) 1.0f else 0.6f
     val bauchOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BAUCH) outlineWidth * 2 else outlineWidth
     
     // 8-Pack: Jedes Segment als anatomisch geformter Pfad (nicht Rechteck)
@@ -2675,7 +2675,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // SCHULTERN (Deltoide mit Untersegmenten)
     val schulter = muscleStats[MuscleGroup.SCHULTERN] ?: 0
     val schulterColor = getIntensityColor(schulter).copy(alpha = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) 1.0f else getMuscleAlpha(schulter))
-    val schulterOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) 0.9f else 0.4f
+    val schulterOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) 1.0f else 0.6f
     val schulterOutlineWidth = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) outlineWidth * 2 else outlineWidth
     
     // Deltoide: 3 Untersegmente (vorderer, mittlerer, hinterer Deltoid) als anatomische Pfade
@@ -2757,7 +2757,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // ARME (Bizeps mit Untersegmenten)
     val arme = muscleStats[MuscleGroup.ARME] ?: 0
     val armColor = getIntensityColor(arme).copy(alpha = if (selectedMuscleGroup == MuscleGroup.ARME) 1.0f else getMuscleAlpha(arme))
-    val armOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.ARME) 0.9f else 0.4f
+    val armOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.ARME) 1.0f else 0.6f
     val armOutlineWidth = if (selectedMuscleGroup == MuscleGroup.ARME) outlineWidth * 2 else outlineWidth
     
     // Bizeps: 2 Köpfe (langer + kurzer Kopf) als separate anatomische Pfade
@@ -2814,7 +2814,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // BEINE (Quadrizeps)
     val beine = muscleStats[MuscleGroup.BEINE] ?: 0
     val quadColor = getIntensityColor(beine).copy(alpha = if (selectedMuscleGroup == MuscleGroup.BEINE) 1.0f else getMuscleAlpha(beine))
-    val quadOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BEINE) 0.9f else 0.4f
+    val quadOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BEINE) 1.0f else 0.6f
     val quadOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BEINE) outlineWidth * 2 else outlineWidth
     
     // Quadrizeps: 3 Untersegmente (Rectus femoris, Vastus lateralis, Vastus medialis)
@@ -2894,7 +2894,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     // WADEN (Gastrocnemius)
     val waden = muscleStats[MuscleGroup.WAENDE] ?: 0
     val calfColor = getIntensityColor(waden).copy(alpha = if (selectedMuscleGroup == MuscleGroup.WAENDE) 1.0f else getMuscleAlpha(waden))
-    val calfOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.WAENDE) 0.9f else 0.4f
+    val calfOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.WAENDE) 1.0f else 0.6f
     val calfOutlineWidth = if (selectedMuscleGroup == MuscleGroup.WAENDE) outlineWidth * 2 else outlineWidth
     
     val calfW = hipW * 0.16f
