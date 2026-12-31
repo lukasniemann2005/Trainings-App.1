@@ -2257,9 +2257,9 @@ fun BodyCanvas(
         // Alle Breiten von h (Höhe) abgeleitet für realistische Proportionen
         // unabhängig vom Canvas-Aspect-Ratio
         
-        // Kopf (größer, realistischer)
+        // Kopf (runder, realistischer)
         val headH = h * 0.14f
-        val headW = headH * 0.75f
+        val headW = headH * 0.82f
         val headCY = headH * 0.55f
         
         // Gesichtsdetails (nur Vorderansicht)
@@ -2437,7 +2437,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Arme (kürzer, muskulöser)
-    val armW = h * 0.055f
+    val armW = h * 0.065f
     val armLen = h * 0.32f
     val armTopY = shoulderY + h * 0.005f
     
@@ -2574,6 +2574,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     }
     drawPath(rightLeg, bodyColor)
     drawPath(rightLeg, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Füße (ovale Formen am Ende der Beine)
+    val footW = hipW * 0.18f
+    val footH = h * 0.025f
+    val footY = ankleY - footH * 0.3f
+    
+    val leftFootTL = androidx.compose.ui.geometry.Offset(cx - hipW * 0.32f - footW / 2, footY)
+    val footSize = androidx.compose.ui.geometry.Size(footW, footH)
+    drawOval(bodyColor, topLeft = leftFootTL, size = footSize)
+    drawOval(outlineColor, topLeft = leftFootTL, size = footSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    val rightFootTL = androidx.compose.ui.geometry.Offset(cx + hipW * 0.32f - footW / 2, footY)
+    drawOval(bodyColor, topLeft = rightFootTL, size = footSize)
+    drawOval(outlineColor, topLeft = rightFootTL, size = footSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // === MUSKEL-HIGHLIGHTS (VORDERANSICHT) ===
     
@@ -2950,7 +2964,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Arme
-    val armW = h * 0.055f
+    val armW = h * 0.065f
     val armLen = h * 0.32f
     val armTopY = shoulderY + h * 0.005f
     
@@ -3087,6 +3101,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     }
     drawPath(rightLeg, bodyColor)
     drawPath(rightLeg, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Füße (ovale Formen am Ende der Beine)
+    val footW = hipW * 0.18f
+    val footH = h * 0.025f
+    val footY = ankleY - footH * 0.3f
+    
+    val leftFootTL = androidx.compose.ui.geometry.Offset(cx - hipW * 0.32f - footW / 2, footY)
+    val footSize = androidx.compose.ui.geometry.Size(footW, footH)
+    drawOval(bodyColor, topLeft = leftFootTL, size = footSize)
+    drawOval(outlineColor, topLeft = leftFootTL, size = footSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    val rightFootTL = androidx.compose.ui.geometry.Offset(cx + hipW * 0.32f - footW / 2, footY)
+    drawOval(bodyColor, topLeft = rightFootTL, size = footSize)
+    drawOval(outlineColor, topLeft = rightFootTL, size = footSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // === RÜCKEN-MUSKEL-HIGHLIGHTS ===
     
