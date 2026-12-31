@@ -2347,91 +2347,125 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     highlightAlpha: Float, muscleStats: Map<MuscleGroup, Int>, selectedMuscleGroup: MuscleGroup?,
     drawCount: (String, Float, Float) -> Unit, paint: android.graphics.Paint
 ) {
-    // Kopf
+    // Kopf (detailliert)
     val headTopLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2, headCY - headH / 2)
     val headSize = androidx.compose.ui.geometry.Size(headW, headH)
     drawOval(bodyColor, topLeft = headTopLeft, size = headSize)
     drawOval(outlineColor, topLeft = headTopLeft, size = headSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    // Haare (oberer Teil des Kopfes, dunkler)
+    // Haare (detailliert mit Strähnen)
     val hairColor = Color(0xFF1A1A2E)
     val hairPath = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx - headW / 2, headCY - headH * 0.1f)
+        moveTo(cx - headW / 2, headCY - headH * 0.08f)
         cubicTo(
-            cx - headW * 0.45f, headCY - headH * 0.55f,
-            cx + headW * 0.45f, headCY - headH * 0.55f,
-            cx + headW / 2, headCY - headH * 0.1f
+            cx - headW * 0.48f, headCY - headH * 0.58f,
+            cx + headW * 0.48f, headCY - headH * 0.58f,
+            cx + headW / 2, headCY - headH * 0.08f
         )
-        lineTo(cx + headW * 0.4f, headCY - headH * 0.05f)
+        lineTo(cx + headW * 0.42f, headCY - headH * 0.02f)
         cubicTo(
-            cx + headW * 0.3f, headCY - headH * 0.35f,
-            cx - headW * 0.3f, headCY - headH * 0.35f,
-            cx - headW * 0.4f, headCY - headH * 0.05f
+            cx + headW * 0.35f, headCY - headH * 0.38f,
+            cx - headW * 0.35f, headCY - headH * 0.38f,
+            cx - headW * 0.42f, headCY - headH * 0.02f
         )
         close()
     }
     drawPath(hairPath, hairColor)
     
-    // Ohren (zwei kleine Ovale an den Seiten)
-    val earW = headW * 0.12f
-    val earH = headH * 0.18f
-    val earY = headCY + headH * 0.02f
-    drawOval(
-        bodyColor,
-        topLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2 - earW * 0.3f, earY - earH / 2),
-        size = androidx.compose.ui.geometry.Size(earW, earH)
-    )
-    drawOval(
-        outlineColor,
-        topLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2 - earW * 0.3f, earY - earH / 2),
-        size = androidx.compose.ui.geometry.Size(earW, earH),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-    )
-    drawOval(
-        bodyColor,
-        topLeft = androidx.compose.ui.geometry.Offset(cx + headW / 2 - earW * 0.7f, earY - earH / 2),
-        size = androidx.compose.ui.geometry.Size(earW, earH)
-    )
-    drawOval(
-        outlineColor,
-        topLeft = androidx.compose.ui.geometry.Offset(cx + headW / 2 - earW * 0.7f, earY - earH / 2),
-        size = androidx.compose.ui.geometry.Size(earW, earH),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-    )
-    
-    // Gesichtsdetails
-    // Augen (mit Pupillen)
-    drawCircle(detailColor, eyeR, androidx.compose.ui.geometry.Offset(cx - eyeOffset, eyeY))
-    drawCircle(detailColor, eyeR, androidx.compose.ui.geometry.Offset(cx + eyeOffset, eyeY))
-    drawCircle(Color(0xFF1A1A2E), eyeR * 0.4f, androidx.compose.ui.geometry.Offset(cx - eyeOffset, eyeY))
-    drawCircle(Color(0xFF1A1A2E), eyeR * 0.4f, androidx.compose.ui.geometry.Offset(cx + eyeOffset, eyeY))
-    
-    // Nase (besser geformt)
-    val nosePath = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx, noseY - headH * 0.03f)
-        cubicTo(
-            cx - headW * 0.02f, noseY - headH * 0.01f,
-            cx - headW * 0.04f, noseY + headH * 0.01f,
-            cx - headW * 0.05f, noseY + headH * 0.02f
+    // Haarsträhnen (detaillierte Textur)
+    val hairStrandColor = Color(0xFF2A2A4A)
+    for (i in -2..2) {
+        val strandX = cx + i * headW * 0.12f
+        drawLine(
+            hairStrandColor,
+            start = androidx.compose.ui.geometry.Offset(strandX, headCY - headH * 0.45f),
+            end = androidx.compose.ui.geometry.Offset(strandX + headW * 0.05f, headCY - headH * 0.15f),
+            strokeWidth = 1.dp.toPx()
         )
-        lineTo(cx + headW * 0.05f, noseY + headH * 0.02f)
+    }
+    
+    // Ohren (detailliert mit Innenohr)
+    val earW = headW * 0.14f
+    val earH = headH * 0.22f
+    val earY = headCY + headH * 0.02f
+    // Linkes Ohr
+    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2 - earW * 0.35f, earY - earH / 2), size = androidx.compose.ui.geometry.Size(earW, earH))
+    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2 - earW * 0.35f, earY - earH / 2), size = androidx.compose.ui.geometry.Size(earW, earH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    drawOval(detailColor, topLeft = androidx.compose.ui.geometry.Offset(cx - headW / 2 - earW * 0.2f, earY - earH * 0.3f), size = androidx.compose.ui.geometry.Size(earW * 0.5f, earH * 0.5f))
+    // Rechtes Ohr
+    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(cx + headW / 2 - earW * 0.65f, earY - earH / 2), size = androidx.compose.ui.geometry.Size(earW, earH))
+    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(cx + headW / 2 - earW * 0.65f, earY - earH / 2), size = androidx.compose.ui.geometry.Size(earW, earH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    drawOval(detailColor, topLeft = androidx.compose.ui.geometry.Offset(cx + headW / 2 - earW * 0.5f, earY - earH * 0.3f), size = androidx.compose.ui.geometry.Size(earW * 0.5f, earH * 0.5f))
+    
+    // Augen (detailliert mit Augenlidern und Pupillen)
+    val eyeW = eyeR * 2.2f
+    val eyeH = eyeR * 1.4f
+    // Linkes Auge
+    drawOval(detailColor, topLeft = androidx.compose.ui.geometry.Offset(cx - eyeOffset - eyeW / 2, eyeY - eyeH / 2), size = androidx.compose.ui.geometry.Size(eyeW, eyeH))
+    drawCircle(Color(0xFF1A1A2E), eyeR * 0.45f, androidx.compose.ui.geometry.Offset(cx - eyeOffset, eyeY))
+    drawCircle(Color.White, eyeR * 0.15f, androidx.compose.ui.geometry.Offset(cx - eyeOffset - eyeR * 0.15f, eyeY - eyeR * 0.15f))
+    // Rechtes Auge
+    drawOval(detailColor, topLeft = androidx.compose.ui.geometry.Offset(cx + eyeOffset - eyeW / 2, eyeY - eyeH / 2), size = androidx.compose.ui.geometry.Size(eyeW, eyeH))
+    drawCircle(Color(0xFF1A1A2E), eyeR * 0.45f, androidx.compose.ui.geometry.Offset(cx + eyeOffset, eyeY))
+    drawCircle(Color.White, eyeR * 0.15f, androidx.compose.ui.geometry.Offset(cx + eyeOffset - eyeR * 0.15f, eyeY - eyeR * 0.15f))
+    
+    // Augenbrauen
+    drawLine(detailColor, androidx.compose.ui.geometry.Offset(cx - eyeOffset - eyeW * 0.6f, eyeY - eyeH * 0.9f), androidx.compose.ui.geometry.Offset(cx - eyeOffset + eyeW * 0.6f, eyeY - eyeH * 0.9f), strokeWidth = 1.5.dp.toPx())
+    drawLine(detailColor, androidx.compose.ui.geometry.Offset(cx + eyeOffset - eyeW * 0.6f, eyeY - eyeH * 0.9f), androidx.compose.ui.geometry.Offset(cx + eyeOffset + eyeW * 0.6f, eyeY - eyeH * 0.9f), strokeWidth = 1.5.dp.toPx())
+    
+    // Nase (detailliert mit Nasenlöchern)
+    val nosePath = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx, noseY - headH * 0.04f)
         cubicTo(
-            cx + headW * 0.04f, noseY + headH * 0.01f,
-            cx + headW * 0.02f, noseY - headH * 0.01f,
-            cx, noseY - headH * 0.03f
+            cx - headW * 0.015f, noseY - headH * 0.02f,
+            cx - headW * 0.035f, noseY,
+            cx - headW * 0.05f, noseY + headH * 0.025f
+        )
+        cubicTo(
+            cx - headW * 0.03f, noseY + headH * 0.035f,
+            cx + headW * 0.03f, noseY + headH * 0.035f,
+            cx + headW * 0.05f, noseY + headH * 0.025f
+        )
+        cubicTo(
+            cx + headW * 0.035f, noseY,
+            cx + headW * 0.015f, noseY - headH * 0.02f,
+            cx, noseY - headH * 0.04f
         )
         close()
     }
     drawPath(nosePath, detailColor)
+    // Nasenlöcher
+    drawCircle(Color(0xFF1A1A2E), headW * 0.012f, androidx.compose.ui.geometry.Offset(cx - headW * 0.03f, noseY + headH * 0.02f))
+    drawCircle(Color(0xFF1A1A2E), headW * 0.012f, androidx.compose.ui.geometry.Offset(cx + headW * 0.03f, noseY + headH * 0.02f))
     
-    // Mund (besser geformt mit Lippen)
-    val mouthPath = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx - headW * 0.12f, mouthY)
-        quadraticTo(cx, mouthY + headH * 0.02f, cx + headW * 0.12f, mouthY)
-        quadraticTo(cx, mouthY - headH * 0.01f, cx - headW * 0.12f, mouthY)
+    // Mund (detailliert mit Ober- und Unterlippe)
+    val mouthW = headW * 0.14f
+    val mouthH = headH * 0.025f
+    // Oberlippe
+    val upperLip = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - mouthW, mouthY)
+        quadraticTo(cx - mouthW * 0.5f, mouthY - mouthH, cx, mouthY - mouthH * 0.3f)
+        quadraticTo(cx + mouthW * 0.5f, mouthY - mouthH, cx + mouthW, mouthY)
+        quadraticTo(cx, mouthY + mouthH * 0.5f, cx - mouthW, mouthY)
         close()
     }
-    drawPath(mouthPath, detailColor)
+    drawPath(upperLip, detailColor)
+    // Unterlippe
+    val lowerLip = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - mouthW, mouthY)
+        quadraticTo(cx, mouthY + mouthH * 1.5f, cx + mouthW, mouthY)
+        quadraticTo(cx, mouthY + mouthH * 0.5f, cx - mouthW, mouthY)
+        close()
+    }
+    drawPath(lowerLip, detailColor)
+    
+    // Kinn (deutliche Kontur)
+    drawLine(
+        detailColor,
+        start = androidx.compose.ui.geometry.Offset(cx - headW * 0.08f, mouthY + headH * 0.08f),
+        end = androidx.compose.ui.geometry.Offset(cx + headW * 0.08f, mouthY + headH * 0.08f),
+        strokeWidth = 1.dp.toPx()
+    )
     
     // Hals
     val neckPath = androidx.compose.ui.graphics.Path().apply {
@@ -2553,100 +2587,45 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     
     // Hände mit 5 Fingern (am Ende der Arme)
     val handY = armTopY + armLen
-    val handW = armW * 0.8f
-    val handH = h * 0.04f
-    val fingerW = handW * 0.12f
-    val fingerH = handH * 0.6f
+    val handW = armW * 0.9f
+    val handH = h * 0.045f
+    val fingerW = handW * 0.11f
+    
+    // Finger-Längen (realistisch: Daumen < Pinky < Ring < Zeige < Mittel)
+    val fingerLengths = floatArrayOf(0.5f, 0.65f, 0.75f, 0.7f, 0.6f) // Daumen, Zeige, Mittel, Ring, Pinky
     
     // Linke Hand
     val leftHandX = cx - shoulderW / 2 - armW * 0.2f
-    drawOval(
-        bodyColor,
-        topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY),
-        size = androidx.compose.ui.geometry.Size(handW, handH)
-    )
-    drawOval(
-        outlineColor,
-        topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY),
-        size = androidx.compose.ui.geometry.Size(handW, handH),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-    )
-    // Finger (4 + Daumen)
-    for (i in 0..3) {
-        val fingerX = leftHandX - handW * 0.35f + i * fingerW * 1.2f
-        drawRoundRect(
-            bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f),
-            size = androidx.compose.ui.geometry.Size(fingerW, fingerH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f)
-        )
-        drawRoundRect(
-            outlineColor,
-            topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f),
-            size = androidx.compose.ui.geometry.Size(fingerW, fingerH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-        )
+    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
+    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Finger (5 mit verschiedenen Längen)
+    for (i in 0..4) {
+        val fingerX = leftHandX - handW * 0.4f + i * fingerW * 1.15f
+        val fingerH = handH * fingerLengths[i]
+        val fingerY = handY + handH * 0.6f
+        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, fingerY), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
+        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, fingerY), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     }
-    // Daumen (links)
-    drawRoundRect(
-        bodyColor,
-        topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.55f, handY + handH * 0.2f),
-        size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f)
-    )
-    drawRoundRect(
-        outlineColor,
-        topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.55f, handY + handH * 0.2f),
-        size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-    )
+    // Daumen (seitlich, kürzer)
+    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
+    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Rechte Hand
     val rightHandX = cx + shoulderW / 2 + armW * 0.2f
-    drawOval(
-        bodyColor,
-        topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY),
-        size = androidx.compose.ui.geometry.Size(handW, handH)
-    )
-    drawOval(
-        outlineColor,
-        topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY),
-        size = androidx.compose.ui.geometry.Size(handW, handH),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-    )
-    // Finger (4 + Daumen)
-    for (i in 0..3) {
-        val fingerX = rightHandX - handW * 0.35f + i * fingerW * 1.2f
-        drawRoundRect(
-            bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f),
-            size = androidx.compose.ui.geometry.Size(fingerW, fingerH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f)
-        )
-        drawRoundRect(
-            outlineColor,
-            topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f),
-            size = androidx.compose.ui.geometry.Size(fingerW, fingerH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-        )
+    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
+    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    for (i in 0..4) {
+        val fingerX = rightHandX - handW * 0.4f + i * fingerW * 1.15f
+        val fingerH = handH * fingerLengths[i]
+        val fingerY = handY + handH * 0.6f
+        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, fingerY), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
+        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, fingerY), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     }
-    // Daumen (rechts)
-    drawRoundRect(
-        bodyColor,
-        topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.35f, handY + handH * 0.2f),
-        size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f)
-    )
-    drawRoundRect(
-        outlineColor,
-        topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.35f, handY + handH * 0.2f),
-        size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-    )
+    // Daumen (seitlich rechts)
+    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.3f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
+    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.3f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Beine (länger)
     val legTopY = hipY + h * 0.01f
@@ -2751,44 +2730,29 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     drawOval(outlineColor, topLeft = rightFootTL, size = footSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Zehen (5 pro Fuß, am vorderen Ende der Füße)
-    val toeW = footW * 0.15f
-    val toeH = footH * 0.4f
-    val toeY = footY + footH * 0.6f
+    val toeW = footW * 0.14f
+    val toeH = footH * 0.45f
+    val toeY = footY + footH * 0.55f
+    
+    // Zehen-Längen (realistisch: Großzehe größt, dann abnehmend)
+    val toeSizes = floatArrayOf(1.5f, 1.1f, 1.0f, 0.9f, 0.8f) // Großzehe, 2., 3., 4., 5.
     
     // Linke Fuß Zehen
     val leftFootCenterX = cx - hipW * 0.32f
     for (i in 0..4) {
-        val toeX = leftFootCenterX - footW * 0.35f + i * toeW * 1.1f
-        val toeSize = if (i == 0) toeW * 1.3f else toeW * (1.0f - i * 0.08f)
-        drawOval(
-            bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY),
-            size = androidx.compose.ui.geometry.Size(toeSize, toeH)
-        )
-        drawOval(
-            outlineColor,
-            topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY),
-            size = androidx.compose.ui.geometry.Size(toeSize, toeH),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-        )
+        val toeX = leftFootCenterX - footW * 0.4f + i * toeW * 1.15f
+        val toeSize = toeW * toeSizes[i]
+        drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH * toeSizes[i]))
+        drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH * toeSizes[i]), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     }
     
     // Rechte Fuß Zehen
     val rightFootCenterX = cx + hipW * 0.32f
     for (i in 0..4) {
-        val toeX = rightFootCenterX - footW * 0.35f + i * toeW * 1.1f
-        val toeSize = if (i == 0) toeW * 1.3f else toeW * (1.0f - i * 0.08f)
-        drawOval(
-            bodyColor,
-            topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY),
-            size = androidx.compose.ui.geometry.Size(toeSize, toeH)
-        )
-        drawOval(
-            outlineColor,
-            topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY),
-            size = androidx.compose.ui.geometry.Size(toeSize, toeH),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth)
-        )
+        val toeX = rightFootCenterX - footW * 0.4f + i * toeW * 1.15f
+        val toeSize = toeW * toeSizes[i]
+        drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH * toeSizes[i]))
+        drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH * toeSizes[i]), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     }
     
     // === MUSKEL-HIGHLIGHTS (VORDERANSICHT) ===
@@ -2878,14 +2842,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
         val absColor = MuscleBauch.copy(alpha = if (selectedMuscleGroup == MuscleGroup.BAUCH) 1.0f else getMuscleAlpha(bauch))
         val absW = waistW * 0.26f
         val gapX = w * 0.02f
-        val segHeights = listOf(h * 0.038f, h * 0.034f, h * 0.03f)
-        val gapY = h * 0.007f
-        val startY = waistY - h * 0.09f
+        // 8-Pack: 4 Zeilen (oberer, mittlerer, unterer, unterster)
+        val segHeights = listOf(h * 0.032f, h * 0.03f, h * 0.028f, h * 0.026f)
+        val gapY = h * 0.006f
+        val startY = waistY - h * 0.11f
         
         var currentY = startY
-        for (segIdx in 0..2) {
+        for (segIdx in 0..3) {
             val segH = segHeights[segIdx]
-            val segW = absW * (1.0f - segIdx * 0.08f)
+            val segW = absW * (1.0f - segIdx * 0.06f)
             for (col in 0..1) {
                 val x = cx - segW - gapX / 2 + col * (segW + gapX)
                 val absTL = androidx.compose.ui.geometry.Offset(x, currentY)
