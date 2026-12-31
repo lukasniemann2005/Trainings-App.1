@@ -2769,36 +2769,171 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawUltrarealisticF
     drawPath(rightArm, bodyColor)
     drawPath(rightArm, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    // HÄNDE (natürlich)
+    // HÄNDE (realistisch: Handfläche + zusammenhängende Finger + Daumen)
     val handY = armTopY + armLen
-    val handW = armW * 0.8f
-    val handH = h * 0.04f
-    val fingerW = handW * 0.11f
-    val fingerLengths = floatArrayOf(0.5f, 0.65f, 0.75f, 0.7f, 0.6f)
+    val handW = armW * 1.1f
+    val handH = h * 0.055f
     
     val leftHandX = cx - shoulderW / 2 - armLen * armAngle
-    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
-    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-    for (i in 0..4) {
-        val fingerX = leftHandX - handW * 0.4f + i * fingerW * 1.15f
-        val fingerH = handH * fingerLengths[i]
-        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-    }
-    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    val rightHandX = cx + shoulderW / 2 + armLen * armAngle
-    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
-    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-    for (i in 0..4) {
-        val fingerX = rightHandX - handW * 0.4f + i * fingerW * 1.15f
-        val fingerH = handH * fingerLengths[i]
-        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    // Linke Hand: Handfläche als organische Form
+    val leftPalmPath = androidx.compose.ui.graphics.Path().apply {
+        val palmTopY = handY
+        val palmBottomY = handY + handH * 0.55f
+        val palmCenterX = leftHandX
+        
+        // Handfläche (ovale Form mit breiterer Basis)
+        moveTo(palmCenterX - handW * 0.35f, palmTopY)
+        cubicTo(
+            palmCenterX - handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX - handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX - handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX - handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX + handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX + handW * 0.35f, palmTopY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.35f, palmTopY
+        )
+        close()
     }
-    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.3f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.3f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    drawPath(leftPalmPath, bodyColor)
+    drawPath(leftPalmPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Finger als zusammenhängende Masse mit dezenten Trennlinien
+    val fingersTopY = handY + handH * 0.45f
+    val fingersBottomY = handY + handH * 1.15f
+    val fingerGroupW = handW * 0.75f
+    
+    val leftFingersPath = androidx.compose.ui.graphics.Path().apply {
+        val baseX = leftHandX - fingerGroupW / 2
+        
+        // Äußere Kontur der Finger (gebündelt)
+        moveTo(baseX, fingersTopY)
+        // Index finger (links, etwas kürzer)
+        cubicTo(baseX - fingerGroupW * 0.05f, fingersTopY + handH * 0.15f, baseX - fingerGroupW * 0.08f, fingersBottomY - handH * 0.1f, baseX + fingerGroupW * 0.05f, fingersBottomY)
+        // Ringfinger (länger)
+        cubicTo(baseX + fingerGroupW * 0.15f, fingersBottomY + handH * 0.05f, baseX + fingerGroupW * 0.25f, fingersBottomY + handH * 0.08f, baseX + fingerGroupW * 0.35f, fingersBottomY + handH * 0.02f)
+        // Mittel finger (längster)
+        cubicTo(baseX + fingerGroupW * 0.45f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.55f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.65f, fingersBottomY + handH * 0.02f)
+        // Klein finger (rechts, kürzer)
+        cubicTo(baseX + fingerGroupW * 0.75f, fingersBottomY - handH * 0.05f, baseX + fingerGroupW * 0.85f, fingersBottomY - handH * 0.15f, baseX + fingerGroupW * 0.9f, fingersTopY + handH * 0.1f)
+        // Rück zur Handfläche
+        lineTo(baseX + fingerGroupW * 0.9f, fingersTopY)
+        close()
+    }
+    drawPath(leftFingersPath, bodyColor)
+    drawPath(leftFingersPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Dezente Trennlinien zwischen Fingern
+    val lineColor = Color.White.copy(alpha = 0.25f)
+    val lineWidth = 0.8.dp.toPx()
+    for (i in 1..3) {
+        val lineX = leftHandX - fingerGroupW / 2 + (fingerGroupW / 4f) * i
+        drawLine(lineColor, androidx.compose.ui.geometry.Offset(lineX, fingersTopY + handH * 0.1f), androidx.compose.ui.geometry.Offset(lineX, fingersBottomY - handH * 0.05f), strokeWidth = lineWidth)
+    }
+    
+    // Daumen (links, seitlich abstehend)
+    val thumbPath = androidx.compose.ui.graphics.Path().apply {
+        val thumbBaseX = leftHandX - handW * 0.42f
+        val thumbBaseY = handY + handH * 0.25f
+        moveTo(thumbBaseX, thumbBaseY)
+        cubicTo(
+            thumbBaseX - handW * 0.15f, thumbBaseY + handH * 0.1f,
+            thumbBaseX - handW * 0.18f, thumbBaseY + handH * 0.35f,
+            thumbBaseX - handW * 0.08f, thumbBaseY + handH * 0.45f
+        )
+        cubicTo(
+            thumbBaseX + handW * 0.02f, thumbBaseY + handH * 0.35f,
+            thumbBaseX + handW * 0.05f, thumbBaseY + handH * 0.15f,
+            thumbBaseX, thumbBaseY
+        )
+        close()
+    }
+    drawPath(thumbPath, bodyColor)
+    drawPath(thumbPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Rechte Hand (spiegelverkehrt)
+    val rightHandX = cx + shoulderW / 2 + armLen * armAngle
+    
+    val rightPalmPath = androidx.compose.ui.graphics.Path().apply {
+        val palmTopY = handY
+        val palmBottomY = handY + handH * 0.55f
+        val palmCenterX = rightHandX
+        
+        moveTo(palmCenterX - handW * 0.35f, palmTopY)
+        cubicTo(
+            palmCenterX - handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX - handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX - handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX - handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX + handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX + handW * 0.35f, palmTopY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.35f, palmTopY
+        )
+        close()
+    }
+    drawPath(rightPalmPath, bodyColor)
+    drawPath(rightPalmPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    val rightFingersPath = androidx.compose.ui.graphics.Path().apply {
+        val baseX = rightHandX - fingerGroupW / 2
+        
+        moveTo(baseX, fingersTopY)
+        cubicTo(baseX - fingerGroupW * 0.05f, fingersTopY + handH * 0.15f, baseX - fingerGroupW * 0.08f, fingersBottomY - handH * 0.1f, baseX + fingerGroupW * 0.05f, fingersBottomY)
+        cubicTo(baseX + fingerGroupW * 0.15f, fingersBottomY + handH * 0.05f, baseX + fingerGroupW * 0.25f, fingersBottomY + handH * 0.08f, baseX + fingerGroupW * 0.35f, fingersBottomY + handH * 0.02f)
+        cubicTo(baseX + fingerGroupW * 0.45f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.55f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.65f, fingersBottomY + handH * 0.02f)
+        cubicTo(baseX + fingerGroupW * 0.75f, fingersBottomY - handH * 0.05f, baseX + fingerGroupW * 0.85f, fingersBottomY - handH * 0.15f, baseX + fingerGroupW * 0.9f, fingersTopY + handH * 0.1f)
+        lineTo(baseX + fingerGroupW * 0.9f, fingersTopY)
+        close()
+    }
+    drawPath(rightFingersPath, bodyColor)
+    drawPath(rightFingersPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    for (i in 1..3) {
+        val lineX = rightHandX - fingerGroupW / 2 + (fingerGroupW / 4f) * i
+        drawLine(lineColor, androidx.compose.ui.geometry.Offset(lineX, fingersTopY + handH * 0.1f), androidx.compose.ui.geometry.Offset(lineX, fingersBottomY - handH * 0.05f), strokeWidth = lineWidth)
+    }
+    
+    // Daumen (rechts, seitlich abstehend)
+    val rightThumbPath = androidx.compose.ui.graphics.Path().apply {
+        val thumbBaseX = rightHandX + handW * 0.42f
+        val thumbBaseY = handY + handH * 0.25f
+        moveTo(thumbBaseX, thumbBaseY)
+        cubicTo(
+            thumbBaseX + handW * 0.15f, thumbBaseY + handH * 0.1f,
+            thumbBaseX + handW * 0.18f, thumbBaseY + handH * 0.35f,
+            thumbBaseX + handW * 0.08f, thumbBaseY + handH * 0.45f
+        )
+        cubicTo(
+            thumbBaseX - handW * 0.02f, thumbBaseY + handH * 0.35f,
+            thumbBaseX - handW * 0.05f, thumbBaseY + handH * 0.15f,
+            thumbBaseX, thumbBaseY
+        )
+        close()
+    }
+    drawPath(rightThumbPath, bodyColor)
+    drawPath(rightThumbPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // BEINE (natürlich, leicht gespreizt)
     val legTopY = hipY + h * 0.01f
@@ -3171,36 +3306,164 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawUltrarealisticB
     drawPath(rightArm, bodyColor)
     drawPath(rightArm, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    // HÄNDE
+    // HÄNDE (realistisch: Handfläche + zusammenhängende Finger + Daumen)
     val handY = armTopY + armLen
-    val handW = armW * 0.8f
-    val handH = h * 0.04f
-    val fingerW = handW * 0.11f
-    val fingerLengths = floatArrayOf(0.5f, 0.65f, 0.75f, 0.7f, 0.6f)
+    val handW = armW * 1.1f
+    val handH = h * 0.055f
     
     val leftHandX = cx - shoulderW / 2 - armLen * armAngle
-    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
-    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-    for (i in 0..4) {
-        val fingerX = leftHandX - handW * 0.4f + i * fingerW * 1.15f
-        val fingerH = handH * fingerLengths[i]
-        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-    }
-    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.6f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
-    val rightHandX = cx + shoulderW / 2 + armLen * armAngle
-    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
-    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
-    for (i in 0..4) {
-        val fingerX = rightHandX - handW * 0.4f + i * fingerW * 1.15f
-        val fingerH = handH * fingerLengths[i]
-        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.6f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    // Linke Hand: Handfläche als organische Form
+    val leftPalmPath = androidx.compose.ui.graphics.Path().apply {
+        val palmTopY = handY
+        val palmBottomY = handY + handH * 0.55f
+        val palmCenterX = leftHandX
+        
+        moveTo(palmCenterX - handW * 0.35f, palmTopY)
+        cubicTo(
+            palmCenterX - handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX - handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX - handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX - handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX + handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX + handW * 0.35f, palmTopY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.35f, palmTopY
+        )
+        close()
     }
-    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.3f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f))
-    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.3f, handY + handH * 0.15f), size = androidx.compose.ui.geometry.Size(fingerW * 1.3f, handH * 0.5f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.45f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    drawPath(leftPalmPath, bodyColor)
+    drawPath(leftPalmPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Finger als zusammenhängende Masse mit dezenten Trennlinien
+    val fingersTopY = handY + handH * 0.45f
+    val fingersBottomY = handY + handH * 1.15f
+    val fingerGroupW = handW * 0.75f
+    
+    val leftFingersPath = androidx.compose.ui.graphics.Path().apply {
+        val baseX = leftHandX - fingerGroupW / 2
+        
+        moveTo(baseX, fingersTopY)
+        cubicTo(baseX - fingerGroupW * 0.05f, fingersTopY + handH * 0.15f, baseX - fingerGroupW * 0.08f, fingersBottomY - handH * 0.1f, baseX + fingerGroupW * 0.05f, fingersBottomY)
+        cubicTo(baseX + fingerGroupW * 0.15f, fingersBottomY + handH * 0.05f, baseX + fingerGroupW * 0.25f, fingersBottomY + handH * 0.08f, baseX + fingerGroupW * 0.35f, fingersBottomY + handH * 0.02f)
+        cubicTo(baseX + fingerGroupW * 0.45f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.55f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.65f, fingersBottomY + handH * 0.02f)
+        cubicTo(baseX + fingerGroupW * 0.75f, fingersBottomY - handH * 0.05f, baseX + fingerGroupW * 0.85f, fingersBottomY - handH * 0.15f, baseX + fingerGroupW * 0.9f, fingersTopY + handH * 0.1f)
+        lineTo(baseX + fingerGroupW * 0.9f, fingersTopY)
+        close()
+    }
+    drawPath(leftFingersPath, bodyColor)
+    drawPath(leftFingersPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Dezente Trennlinien zwischen Fingern
+    val lineColor = Color.White.copy(alpha = 0.25f)
+    val lineWidth = 0.8.dp.toPx()
+    for (i in 1..3) {
+        val lineX = leftHandX - fingerGroupW / 2 + (fingerGroupW / 4f) * i
+        drawLine(lineColor, androidx.compose.ui.geometry.Offset(lineX, fingersTopY + handH * 0.1f), androidx.compose.ui.geometry.Offset(lineX, fingersBottomY - handH * 0.05f), strokeWidth = lineWidth)
+    }
+    
+    // Daumen (links, seitlich abstehend)
+    val thumbPath = androidx.compose.ui.graphics.Path().apply {
+        val thumbBaseX = leftHandX - handW * 0.42f
+        val thumbBaseY = handY + handH * 0.25f
+        moveTo(thumbBaseX, thumbBaseY)
+        cubicTo(
+            thumbBaseX - handW * 0.15f, thumbBaseY + handH * 0.1f,
+            thumbBaseX - handW * 0.18f, thumbBaseY + handH * 0.35f,
+            thumbBaseX - handW * 0.08f, thumbBaseY + handH * 0.45f
+        )
+        cubicTo(
+            thumbBaseX + handW * 0.02f, thumbBaseY + handH * 0.35f,
+            thumbBaseX + handW * 0.05f, thumbBaseY + handH * 0.15f,
+            thumbBaseX, thumbBaseY
+        )
+        close()
+    }
+    drawPath(thumbPath, bodyColor)
+    drawPath(thumbPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Rechte Hand (spiegelverkehrt)
+    val rightHandX = cx + shoulderW / 2 + armLen * armAngle
+    
+    val rightPalmPath = androidx.compose.ui.graphics.Path().apply {
+        val palmTopY = handY
+        val palmBottomY = handY + handH * 0.55f
+        val palmCenterX = rightHandX
+        
+        moveTo(palmCenterX - handW * 0.35f, palmTopY)
+        cubicTo(
+            palmCenterX - handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX - handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX - handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX - handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.15f, palmBottomY + handH * 0.08f,
+            palmCenterX + handW * 0.35f, palmBottomY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.48f, palmBottomY - handH * 0.1f,
+            palmCenterX + handW * 0.45f, palmTopY + handH * 0.1f,
+            palmCenterX + handW * 0.35f, palmTopY
+        )
+        cubicTo(
+            palmCenterX + handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.15f, palmTopY - handH * 0.05f,
+            palmCenterX - handW * 0.35f, palmTopY
+        )
+        close()
+    }
+    drawPath(rightPalmPath, bodyColor)
+    drawPath(rightPalmPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    val rightFingersPath = androidx.compose.ui.graphics.Path().apply {
+        val baseX = rightHandX - fingerGroupW / 2
+        
+        moveTo(baseX, fingersTopY)
+        cubicTo(baseX - fingerGroupW * 0.05f, fingersTopY + handH * 0.15f, baseX - fingerGroupW * 0.08f, fingersBottomY - handH * 0.1f, baseX + fingerGroupW * 0.05f, fingersBottomY)
+        cubicTo(baseX + fingerGroupW * 0.15f, fingersBottomY + handH * 0.05f, baseX + fingerGroupW * 0.25f, fingersBottomY + handH * 0.08f, baseX + fingerGroupW * 0.35f, fingersBottomY + handH * 0.02f)
+        cubicTo(baseX + fingerGroupW * 0.45f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.55f, fingersBottomY + handH * 0.1f, baseX + fingerGroupW * 0.65f, fingersBottomY + handH * 0.02f)
+        cubicTo(baseX + fingerGroupW * 0.75f, fingersBottomY - handH * 0.05f, baseX + fingerGroupW * 0.85f, fingersBottomY - handH * 0.15f, baseX + fingerGroupW * 0.9f, fingersTopY + handH * 0.1f)
+        lineTo(baseX + fingerGroupW * 0.9f, fingersTopY)
+        close()
+    }
+    drawPath(rightFingersPath, bodyColor)
+    drawPath(rightFingersPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    for (i in 1..3) {
+        val lineX = rightHandX - fingerGroupW / 2 + (fingerGroupW / 4f) * i
+        drawLine(lineColor, androidx.compose.ui.geometry.Offset(lineX, fingersTopY + handH * 0.1f), androidx.compose.ui.geometry.Offset(lineX, fingersBottomY - handH * 0.05f), strokeWidth = lineWidth)
+    }
+    
+    // Daumen (rechts, seitlich abstehend)
+    val rightThumbPath = androidx.compose.ui.graphics.Path().apply {
+        val thumbBaseX = rightHandX + handW * 0.42f
+        val thumbBaseY = handY + handH * 0.25f
+        moveTo(thumbBaseX, thumbBaseY)
+        cubicTo(
+            thumbBaseX + handW * 0.15f, thumbBaseY + handH * 0.1f,
+            thumbBaseX + handW * 0.18f, thumbBaseY + handH * 0.35f,
+            thumbBaseX + handW * 0.08f, thumbBaseY + handH * 0.45f
+        )
+        cubicTo(
+            thumbBaseX - handW * 0.02f, thumbBaseY + handH * 0.35f,
+            thumbBaseX - handW * 0.05f, thumbBaseY + handH * 0.15f,
+            thumbBaseX, thumbBaseY
+        )
+        close()
+    }
+    drawPath(rightThumbPath, bodyColor)
+    drawPath(rightThumbPath, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // BEINE (gleiche wie Vorderansicht)
     val legTopY = hipY + h * 0.01f
