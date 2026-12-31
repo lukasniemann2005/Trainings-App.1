@@ -2570,31 +2570,52 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val brustOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BRUST) 0.9f else 0.4f
     val brustOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BRUST) outlineWidth * 2 else outlineWidth
     
-    val pecW = chestW * 0.44f
-    val pecH = h * 0.09f
-    val pecY = chestY - pecH * 0.1f
+    // Pectoralis major: 2 Köpfe (clavicular + sternal) pro Seite
+    val pecW = chestW * 0.46f
+    val pecH = h * 0.10f
+    val pecY = chestY - pecH * 0.12f
     
-    // Linker Pec (mit Untersegmenten)
-    val leftPec = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx - w * 0.006f, pecY + pecH * 0.1f)
-        cubicTo(cx - pecW * 0.3f, pecY - pecH * 0.05f, cx - pecW * 0.85f, pecY + pecH * 0.15f, cx - pecW, pecY + pecH * 0.45f)
-        cubicTo(cx - pecW * 0.95f, pecY + pecH * 0.75f, cx - pecW * 0.6f, pecY + pecH * 0.95f, cx - pecW * 0.3f, pecY + pecH)
-        cubicTo(cx - pecW * 0.15f, pecY + pecH * 0.9f, cx - w * 0.006f, pecY + pecH * 0.6f, cx - w * 0.006f, pecY + pecH * 0.1f)
+    // Linker Pec - Clavicularer Kopf (oberer Teil)
+    val leftPecClavicular = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - w * 0.008f, pecY + pecH * 0.05f)
+        cubicTo(cx - pecW * 0.25f, pecY - pecH * 0.08f, cx - pecW * 0.75f, pecY - pecH * 0.05f, cx - pecW * 0.95f, pecY + pecH * 0.15f)
+        cubicTo(cx - pecW * 0.85f, pecY + pecH * 0.35f, cx - pecW * 0.5f, pecY + pecH * 0.45f, cx - w * 0.008f, pecY + pecH * 0.4f)
         close()
     }
-    if (brustColor.alpha > 0) drawPath(leftPec, brustColor)
-    drawPath(leftPec, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    if (brustColor.alpha > 0) drawPath(leftPecClavicular, brustColor)
+    drawPath(leftPecClavicular, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
     
-    // Rechter Pec
-    val rightPec = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx + w * 0.006f, pecY + pecH * 0.1f)
-        cubicTo(cx + pecW * 0.3f, pecY - pecH * 0.05f, cx + pecW * 0.85f, pecY + pecH * 0.15f, cx + pecW, pecY + pecH * 0.45f)
-        cubicTo(cx + pecW * 0.95f, pecY + pecH * 0.75f, cx + pecW * 0.6f, pecY + pecH * 0.95f, cx + pecW * 0.3f, pecY + pecH)
-        cubicTo(cx + pecW * 0.15f, pecY + pecH * 0.9f, cx + w * 0.006f, pecY + pecH * 0.6f, cx + w * 0.006f, pecY + pecH * 0.1f)
+    // Linker Pec - Sternaler Kopf (unterer Teil)
+    val leftPecSternal = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx - w * 0.008f, pecY + pecH * 0.4f)
+        cubicTo(cx - pecW * 0.5f, pecY + pecH * 0.45f, cx - pecW * 0.85f, pecY + pecH * 0.35f, cx - pecW * 0.95f, pecY + pecH * 0.15f)
+        cubicTo(cx - pecW * 0.9f, pecY + pecH * 0.55f, cx - pecW * 0.7f, pecY + pecH * 0.85f, cx - pecW * 0.4f, pecY + pecH)
+        cubicTo(cx - pecW * 0.2f, pecY + pecH * 0.95f, cx - w * 0.008f, pecY + pecH * 0.7f, cx - w * 0.008f, pecY + pecH * 0.4f)
         close()
     }
-    if (brustColor.alpha > 0) drawPath(rightPec, brustColor)
-    drawPath(rightPec, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    if (brustColor.alpha > 0) drawPath(leftPecSternal, brustColor)
+    drawPath(leftPecSternal, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    
+    // Rechter Pec - Clavicularer Kopf
+    val rightPecClavicular = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx + w * 0.008f, pecY + pecH * 0.05f)
+        cubicTo(cx + pecW * 0.25f, pecY - pecH * 0.08f, cx + pecW * 0.75f, pecY - pecH * 0.05f, cx + pecW * 0.95f, pecY + pecH * 0.15f)
+        cubicTo(cx + pecW * 0.85f, pecY + pecH * 0.35f, cx + pecW * 0.5f, pecY + pecH * 0.45f, cx + w * 0.008f, pecY + pecH * 0.4f)
+        close()
+    }
+    if (brustColor.alpha > 0) drawPath(rightPecClavicular, brustColor)
+    drawPath(rightPecClavicular, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    
+    // Rechter Pec - Sternaler Kopf
+    val rightPecSternal = androidx.compose.ui.graphics.Path().apply {
+        moveTo(cx + w * 0.008f, pecY + pecH * 0.4f)
+        cubicTo(cx + pecW * 0.5f, pecY + pecH * 0.45f, cx + pecW * 0.85f, pecY + pecH * 0.35f, cx + pecW * 0.95f, pecY + pecH * 0.15f)
+        cubicTo(cx + pecW * 0.9f, pecY + pecH * 0.55f, cx + pecW * 0.7f, pecY + pecH * 0.85f, cx + pecW * 0.4f, pecY + pecH)
+        cubicTo(cx + pecW * 0.2f, pecY + pecH * 0.95f, cx + w * 0.008f, pecY + pecH * 0.7f, cx + w * 0.008f, pecY + pecH * 0.4f)
+        close()
+    }
+    if (brustColor.alpha > 0) drawPath(rightPecSternal, brustColor)
+    drawPath(rightPecSternal, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
     
     if (brust > 0) drawCount(brust.toString(), cx, chestY + pecH * 0.5f)
     
