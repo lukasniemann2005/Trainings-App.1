@@ -3067,7 +3067,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedBackVie
         drawOval(Color.White.copy(alpha = 0.4f), topLeft = rightTriTL, size = androidx.compose.ui.geometry.Size(triW, triH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
         if (arme > 0) drawCount(arme.toString(), cx - shoulderW / 2 - armW * 0.28f, triY + triH * 0.5f)
     }
-}fun CreateCustomExerciseDialog(
+}
+
+@Composable
+fun CreateCustomExerciseDialog(
     onDismiss: () -> Unit,
     onSave: (Exercise) -> Unit
 ) {
