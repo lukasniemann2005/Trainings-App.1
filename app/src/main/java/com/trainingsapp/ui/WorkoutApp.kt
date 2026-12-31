@@ -1677,9 +1677,7 @@ fun HistorySessionCard(session: WorkoutSession, viewModel: WorkoutViewModel) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .androidx.compose.foundation.layout.animateContentSize()
+            modifier = Modifier.padding(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
