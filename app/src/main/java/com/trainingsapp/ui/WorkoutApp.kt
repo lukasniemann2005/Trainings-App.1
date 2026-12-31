@@ -2255,12 +2255,12 @@ fun BodyCanvas(
         val cx = w / 2
         
         // === REALISTISCHE ANATOMISCHE PROPORTIONEN ===
-        // Alle Breiten von h (Höhe) abgeleitet für realistische Proportionen
-        // unabhängig vom Canvas-Aspect-Ratio
+        // === SCHLANKE ANATOMISCHE PROPORTIONEN (wie Referenzbild) ===
+        // Sehr schlank, athletisch, lang
         
-        // Kopf (runder, realistischer)
-        val headH = h * 0.14f
-        val headW = headH * 0.82f
+        // Kopf (kleiner, schlank)
+        val headH = h * 0.12f
+        val headW = headH * 0.78f
         val headCY = headH * 0.55f
         
         // Gesichtsdetails (nur Vorderansicht)
@@ -2270,32 +2270,32 @@ fun BodyCanvas(
         val noseY = headCY + headH * 0.04f
         val mouthY = headCY + headH * 0.18f
         
-        // Hals (kurz)
+        // Hals (lang, schlank)
         val neckTopY = headCY + headH * 0.42f
-        val neckBottomY = neckTopY + headH * 0.18f
-        val neckW = headW * 0.42f
+        val neckBottomY = neckTopY + headH * 0.22f
+        val neckW = headW * 0.38f
         
-        // Schultern (~2.5 Kopfbreiten für normal gebauten Menschen)
+        // Schultern (sehr schmal, schlank)
         val shoulderY = neckBottomY + h * 0.02f
-        val shoulderW = h * 0.26f
+        val shoulderW = h * 0.20f
         
-        // Brust (~0.20h)
+        // Brust (schmal)
         val chestY = shoulderY + h * 0.08f
-        val chestW = h * 0.20f
+        val chestW = h * 0.16f
         
-        // Taille (~0.14h, schmal für V-Form)
+        // Taille (sehr schmal)
         val waistY = chestY + h * 0.10f
-        val waistW = h * 0.14f
+        val waistW = h * 0.10f
         
-        // Hüfte (~0.18h)
+        // Hüfte (schmal)
         val hipY = waistY + h * 0.08f
-        val hipW = h * 0.18f
+        val hipW = h * 0.14f
         
-        // Knie (etwa auf halber Strecke)
-        val kneeY = hipY + (h * 0.90f - hipY) * 0.48f
+        // Knie (tiefer, längere Beine)
+        val kneeY = hipY + (h * 0.92f - hipY) * 0.48f
         
-        // Fußgelenk
-        val ankleY = h * 0.90f
+        // Fußgelenk (tiefer)
+        val ankleY = h * 0.92f
         
         val bodyColor = Color(0xFF2A2A4A)
         val outlineColor = Color.White.copy(alpha = 0.5f)
@@ -2535,8 +2535,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontView(
     drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Arme (kürzer, muskulöser)
-    val armW = h * 0.065f
-    val armLen = h * 0.32f
+    val armW = h * 0.05f
+    val armLen = h * 0.38f
     val armTopY = shoulderY + h * 0.005f
     
     val leftArm = androidx.compose.ui.graphics.Path().apply {
@@ -3131,8 +3131,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     drawPath(torso, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
     // Arme
-    val armW = h * 0.065f
-    val armLen = h * 0.32f
+    val armW = h * 0.05f
+    val armLen = h * 0.38f
     val armTopY = shoulderY + h * 0.005f
     
     val leftArm = androidx.compose.ui.graphics.Path().apply {
