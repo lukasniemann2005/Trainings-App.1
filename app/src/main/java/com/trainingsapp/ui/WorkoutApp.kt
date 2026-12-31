@@ -229,12 +229,14 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                     EmptyStateCard()
                 }
             } else {
-                val filteredExerciseIds = viewModel.exerciseIdList.filter { exerciseId ->
-                    val exercise = viewModel.getExercise(exerciseId)
-                    selectedMuscleGroup == null || exercise?.muscleGroup == selectedMuscleGroup
+                val filteredExerciseIds = remember(viewModel.exerciseIdList, selectedMuscleGroup) {
+                    viewModel.exerciseIdList.filter { exerciseId ->
+                        val exercise = viewModel.getExercise(exerciseId)
+                        selectedMuscleGroup == null || exercise?.muscleGroup == selectedMuscleGroup
+                    }
                 }
                 items(filteredExerciseIds, key = { it }) { exerciseId ->
-                    val exercise = viewModel.getExercise(exerciseId)
+                    val exercise = remember(exerciseId) { viewModel.getExercise(exerciseId) }
                     exercise?.let { ex ->
                         ExerciseCard(
                             exercise = ex,
@@ -1661,8 +1663,11 @@ fun HistoryScreen(viewModel: WorkoutViewModel) {
                             )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
+                        val volumeTrendData = remember(viewModel.workoutHistory) {
+                            viewModel.getVolumeTrendData(limit = 20)
+                        }
                         ProgressChart(
-                            data = viewModel.getVolumeTrendData(limit = 20),
+                            data = volumeTrendData,
                             color = VioletPrimary,
                             height = 100.dp
                         )
@@ -3699,7 +3704,9 @@ fun ProgressChart(
 // === WORKOUT TIME HEATMAP (CALENDAR) ===
 @Composable
 fun WorkoutTimeHeatmap(viewModel: WorkoutViewModel) {
-    val heatmapData = viewModel.getWorkoutTimeHeatmap()
+    val heatmapData = remember(viewModel.workoutHistory) {
+        viewModel.getWorkoutTimeHeatmap()
+    }
     val maxDuration = heatmapData.values.maxOrNull() ?: 1f
     
     Card(
