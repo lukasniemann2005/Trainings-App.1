@@ -2368,6 +2368,43 @@ object MuscleSvgData {
     // WADEN - Gastrocnemius (links + rechts)
     val wadeLinks = "M 38 172 C 35 180 35 190 38 195 C 41 190 41 180 38 172 Z"
     val wadeRechts = "M 62 172 C 65 180 65 190 62 195 C 59 190 59 180 62 172 Z"
+    
+    // === SUB-GROUPS (14 zusätzliche Untergruppen) ===
+    
+    // UPPER-CHEST (oberer Brustteil)
+    val upperChestLinks = "M 48 58 C 42 55 35 55 30 58 C 35 62 42 63 48 62 Z"
+    val upperChestRechts = "M 52 58 C 58 55 65 55 70 58 C 65 62 58 63 52 62 Z"
+    
+    // FRONT-DELTOID (vorderer Deltoid)
+    val frontDeltoidLinks = "M 22 52 C 18 50 15 53 16 58 C 18 63 22 63 25 60 Z"
+    val frontDeltoidRechts = "M 78 52 C 82 50 85 53 84 58 C 82 63 78 63 75 60 Z"
+    
+    // INNER-QUAD (innerer Quadrizeps)
+    val innerQuadLinks = "M 42 130 C 40 140 40 155 42 165 C 44 155 44 140 42 130 Z"
+    val innerQuadRechts = "M 58 130 C 60 140 60 155 58 165 C 56 155 56 140 58 130 Z"
+    
+    // OUTER-QUAD (äußerer Quadrizeps)
+    val outerQuadLinks = "M 38 130 C 35 140 35 155 38 165 C 41 155 41 140 38 130 Z"
+    val outerQuadRechts = "M 62 130 C 65 140 65 155 62 165 C 59 155 59 140 62 130 Z"
+    
+    // TRAPEZIUS (Rücken)
+    val trapezius = "M 40 50 C 45 48 55 48 60 50 C 55 55 45 55 40 50 Z"
+    
+    // LATISSIMUS (Rücken)
+    val latLinks = "M 35 65 C 30 75 30 90 35 100 C 40 90 40 75 35 65 Z"
+    val latRechts = "M 65 65 C 70 75 70 90 65 100 C 60 90 60 75 65 65 Z"
+    
+    // GLUTEUS (Rücken)
+    val gluteLinks = "M 42 118 C 38 122 38 128 42 130 C 46 128 46 122 42 118 Z"
+    val gluteRechts = "M 58 118 C 62 122 62 128 58 130 C 54 128 54 122 58 118 Z"
+    
+    // HAMSTRINGS (Rücken)
+    val hamLinks = "M 40 135 C 38 145 38 160 40 170 C 42 160 42 145 40 135 Z"
+    val hamRechts = "M 60 135 C 62 145 62 160 60 170 C 58 160 58 145 60 135 Z"
+    
+    // SOLEUS (Wade, unterer Teil)
+    val soleusLinks = "M 38 185 C 36 190 36 195 38 198 C 40 195 40 190 38 185 Z"
+    val soleusRechts = "M 62 185 C 64 190 64 195 62 198 C 60 195 60 190 62 185 Z"
 }
 
 
@@ -2693,60 +2730,26 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     
     // === DETAILLIERTE MUSKEL-HIGHLIGHTS ===
     
-    // BRUST (2 Pecs mit Untersegmenten)
+    // BRUST (SVG Path Rendering)
     val brust = muscleStats[MuscleGroup.BRUST] ?: 0
     val brustColor = getIntensityColor(brust).copy(alpha = if (selectedMuscleGroup == MuscleGroup.BRUST) 1.0f else getMuscleAlpha(brust))
     val brustOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.BRUST) 1.0f else 0.6f
     val brustOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BRUST) outlineWidth * 2 else outlineWidth
     
-    // Pectoralis major: 2 Köpfe (clavicular + sternal) pro Seite
-    val pecW = chestW * 0.46f
-    val pecH = h * 0.10f
-    val pecY = chestY - pecH * 0.12f
+    val scaleX = w / 100f
+    val scaleY = h / 200f
     
-    // Linker Pec - Clavicularer Kopf (oberer Teil)
-    val leftPecClavicular = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx - w * 0.008f, pecY + pecH * 0.05f)
-        cubicTo(cx - pecW * 0.25f, pecY - pecH * 0.08f, cx - pecW * 0.75f, pecY - pecH * 0.05f, cx - pecW * 0.95f, pecY + pecH * 0.15f)
-        cubicTo(cx - pecW * 0.85f, pecY + pecH * 0.35f, cx - pecW * 0.5f, pecY + pecH * 0.45f, cx - w * 0.008f, pecY + pecH * 0.4f)
-        close()
-    }
-    if (brustColor.alpha > 0) drawPath(leftPecClavicular, brustColor)
-    drawPath(leftPecClavicular, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    // Linker Pec
+    val leftPecPath = parseSvgPath(MuscleSvgData.brustLinks, scaleX, scaleY)
+    if (brustColor.alpha > 0) drawSvgPath(leftPecPath, brustColor)
+    drawSvgPath(leftPecPath, Color.White.copy(alpha = brustOutlineAlpha), androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
     
-    // Linker Pec - Sternaler Kopf (unterer Teil)
-    val leftPecSternal = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx - w * 0.008f, pecY + pecH * 0.4f)
-        cubicTo(cx - pecW * 0.5f, pecY + pecH * 0.45f, cx - pecW * 0.85f, pecY + pecH * 0.35f, cx - pecW * 0.95f, pecY + pecH * 0.15f)
-        cubicTo(cx - pecW * 0.9f, pecY + pecH * 0.55f, cx - pecW * 0.7f, pecY + pecH * 0.85f, cx - pecW * 0.4f, pecY + pecH)
-        cubicTo(cx - pecW * 0.2f, pecY + pecH * 0.95f, cx - w * 0.008f, pecY + pecH * 0.7f, cx - w * 0.008f, pecY + pecH * 0.4f)
-        close()
-    }
-    if (brustColor.alpha > 0) drawPath(leftPecSternal, brustColor)
-    drawPath(leftPecSternal, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
+    // Rechter Pec
+    val rightPecPath = parseSvgPath(MuscleSvgData.brustRechts, scaleX, scaleY)
+    if (brustColor.alpha > 0) drawSvgPath(rightPecPath, brustColor)
+    drawSvgPath(rightPecPath, Color.White.copy(alpha = brustOutlineAlpha), androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
     
-    // Rechter Pec - Clavicularer Kopf
-    val rightPecClavicular = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx + w * 0.008f, pecY + pecH * 0.05f)
-        cubicTo(cx + pecW * 0.25f, pecY - pecH * 0.08f, cx + pecW * 0.75f, pecY - pecH * 0.05f, cx + pecW * 0.95f, pecY + pecH * 0.15f)
-        cubicTo(cx + pecW * 0.85f, pecY + pecH * 0.35f, cx + pecW * 0.5f, pecY + pecH * 0.45f, cx + w * 0.008f, pecY + pecH * 0.4f)
-        close()
-    }
-    if (brustColor.alpha > 0) drawPath(rightPecClavicular, brustColor)
-    drawPath(rightPecClavicular, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
-    
-    // Rechter Pec - Sternaler Kopf
-    val rightPecSternal = androidx.compose.ui.graphics.Path().apply {
-        moveTo(cx + w * 0.008f, pecY + pecH * 0.4f)
-        cubicTo(cx + pecW * 0.5f, pecY + pecH * 0.45f, cx + pecW * 0.85f, pecY + pecH * 0.35f, cx + pecW * 0.95f, pecY + pecH * 0.15f)
-        cubicTo(cx + pecW * 0.9f, pecY + pecH * 0.55f, cx + pecW * 0.7f, pecY + pecH * 0.85f, cx + pecW * 0.4f, pecY + pecH)
-        cubicTo(cx + pecW * 0.2f, pecY + pecH * 0.95f, cx + w * 0.008f, pecY + pecH * 0.7f, cx + w * 0.008f, pecY + pecH * 0.4f)
-        close()
-    }
-    if (brustColor.alpha > 0) drawPath(rightPecSternal, brustColor)
-    drawPath(rightPecSternal, Color.White.copy(alpha = brustOutlineAlpha), style = androidx.compose.ui.graphics.drawscope.Stroke(width = brustOutlineWidth))
-    
-    if (brust > 0) drawCount(brust.toString(), cx, chestY + pecH * 0.5f)
+    if (brust > 0) drawCount(brust.toString(), cx, chestY + h * 0.05f)
     
     // BAUCH (8-Pack mit Einzelsegmenten)
     val bauch = muscleStats[MuscleGroup.BAUCH] ?: 0
