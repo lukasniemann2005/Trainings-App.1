@@ -234,7 +234,7 @@ class WorkoutViewModel : ViewModel() {
     
     // === FORTSCHRITTSDATEN für Charts ===
     fun getProgressData(exerciseId: String): List<Pair<Long, Float>> {
-        val millisPerDay = WorkoutDefaults.MILLIS_PER_MINUTE * 60 * 24
+        val millisPerDay = WorkoutDefaults.MILLIS_PER_DAY
         return getExerciseHistory(exerciseId)
             .groupBy { it.timestamp / millisPerDay }
             .map { (day, sets) ->
@@ -357,7 +357,7 @@ class WorkoutViewModel : ViewModel() {
             } else {
                 // Vorheriger Tag mit Schaltjahr-Berücksichtigung
                 val prevCal = java.util.Calendar.getInstance()
-                prevCal.set(prevYear!!, cal.get(java.util.Calendar.MONTH), prevDay)
+                prevCal.set(prevYear ?: todayYear, cal.get(java.util.Calendar.MONTH), prevDay ?: today)
                 prevCal.add(java.util.Calendar.DAY_OF_YEAR, -1)
                 val expectedPrevDay = prevCal.get(java.util.Calendar.DAY_OF_YEAR)
                 val expectedPrevYear = prevCal.get(java.util.Calendar.YEAR)
