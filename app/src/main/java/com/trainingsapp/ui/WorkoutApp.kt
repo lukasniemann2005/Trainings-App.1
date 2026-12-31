@@ -3216,6 +3216,35 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     drawPath(rightArm, bodyColor)
     drawPath(rightArm, outlineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
     
+    // Hände mit 5 Fingern (Rückansicht)
+    val handY = armTopY + armLen
+    val handW = armW * 0.8f
+    val handH = h * 0.04f
+    val fingerW = handW * 0.12f
+    val fingerH = handH * 0.6f
+    
+    val leftHandX = cx - shoulderW / 2 - armW * 0.2f
+    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
+    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    for (i in 0..3) {
+        val fingerX = leftHandX - handW * 0.35f + i * fingerW * 1.2f
+        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f))
+        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    }
+    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.55f, handY + handH * 0.2f), size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f))
+    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(leftHandX - handW * 0.55f, handY + handH * 0.2f), size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    val rightHandX = cx + shoulderW / 2 + armW * 0.2f
+    drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH))
+    drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX - handW / 2, handY), size = androidx.compose.ui.geometry.Size(handW, handH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    for (i in 0..3) {
+        val fingerX = rightHandX - handW * 0.35f + i * fingerW * 1.2f
+        drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f))
+        drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(fingerX, handY + handH * 0.7f), size = androidx.compose.ui.geometry.Size(fingerW, fingerH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    }
+    drawRoundRect(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.35f, handY + handH * 0.2f), size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f))
+    drawRoundRect(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(rightHandX + handW * 0.35f, handY + handH * 0.2f), size = androidx.compose.ui.geometry.Size(fingerW * 1.2f, fingerH * 0.8f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(fingerW * 0.4f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
     // Beine
     val legTopY = hipY + h * 0.01f
     val legLen = ankleY - legTopY
@@ -3317,6 +3346,27 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBackView(
     val rightFootTL = androidx.compose.ui.geometry.Offset(cx + hipW * 0.32f - footW / 2, footY)
     drawOval(bodyColor, topLeft = rightFootTL, size = footSize)
     drawOval(outlineColor, topLeft = rightFootTL, size = footSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    
+    // Zehen (Rückansicht)
+    val toeW = footW * 0.15f
+    val toeH = footH * 0.4f
+    val toeY = footY + footH * 0.6f
+    
+    val leftFootCenterX = cx - hipW * 0.32f
+    for (i in 0..4) {
+        val toeX = leftFootCenterX - footW * 0.35f + i * toeW * 1.1f
+        val toeSize = if (i == 0) toeW * 1.3f else toeW * (1.0f - i * 0.08f)
+        drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH))
+        drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    }
+    
+    val rightFootCenterX = cx + hipW * 0.32f
+    for (i in 0..4) {
+        val toeX = rightFootCenterX - footW * 0.35f + i * toeW * 1.1f
+        val toeSize = if (i == 0) toeW * 1.3f else toeW * (1.0f - i * 0.08f)
+        drawOval(bodyColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH))
+        drawOval(outlineColor, topLeft = androidx.compose.ui.geometry.Offset(toeX, toeY), size = androidx.compose.ui.geometry.Size(toeSize, toeH), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outlineWidth))
+    }
     
     // === RÜCKEN-MUSKEL-HIGHLIGHTS ===
     
