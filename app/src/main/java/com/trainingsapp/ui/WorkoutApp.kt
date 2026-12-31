@@ -2270,7 +2270,7 @@ fun BodyCanvas(
                 cx, w, h, headW, headH, headCY, neckTopY, neckBottomY, neckW,
                 shoulderY, shoulderW, chestY, chestW, waistY, waistW, hipY, hipW,
                 kneeY, ankleY, bodyColor, outlineColor, outlineWidth, highlightAlpha,
-                muscleStats, drawCount, paint
+                muscleStats, { text, x, y -> drawCount(text, x, y) }, paint
             )
         } else {
             // === VORDERANSICHT ===
@@ -2278,7 +2278,7 @@ fun BodyCanvas(
                 cx, w, h, headW, headH, headCY, eyeY, eyeOffset, eyeR, noseY, mouthY,
                 neckTopY, neckBottomY, neckW, shoulderY, shoulderW, chestY, chestW,
                 waistY, waistW, hipY, hipW, kneeY, ankleY, bodyColor, outlineColor,
-                outlineWidth, detailColor, highlightAlpha, muscleStats, drawCount, paint
+                outlineWidth, detailColor, highlightAlpha, muscleStats, { text, x, y -> drawCount(text, x, y) }, paint
             )
         }
     }
