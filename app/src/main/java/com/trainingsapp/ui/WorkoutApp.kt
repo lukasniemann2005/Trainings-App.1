@@ -3578,7 +3578,7 @@ fun CreateCustomExerciseDialog(
                                 val exercise = Exercise(
                                     id = "custom_${System.currentTimeMillis()}",
                                     name = name,
-                                    muscleGroup = selectedMuscleGroup!!,
+                                    muscleGroup = selectedMuscleGroup,
                                     description = description,
                                     isCustom = true
                                 )

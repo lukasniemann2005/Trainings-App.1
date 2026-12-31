@@ -221,8 +221,10 @@ class WorkoutViewModel : ViewModel() {
                 ))
             }
         }
-        currentSession = WorkoutSession(sets = allSets)
-        updateCaches()
+        if (allSets.isNotEmpty()) {
+            currentSession = WorkoutSession(sets = allSets)
+            updateCaches()
+        }
     }
     
     // === HISTORIE ===
