@@ -252,23 +252,33 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                     }
                 }
             }
+            
+            // Übung hinzufügen Button (scrollable, unter den Sätzen)
+            item {
+                val addButtonGradient = remember {
+                    Brush.horizontalGradient(listOf(VioletPrimary, VioletDark))
+                }
+                GradientButton(
+                    onClick = { viewModel.showAddExerciseDialog() },
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Übung hinzufügen",
+                    icon = Icons.Default.Add,
+                    gradient = addButtonGradient
+                )
+            }
+            
+            // Training beenden Button (scrollable, unter Übung hinzufügen)
+            item {
+                GradientButton(
+                    onClick = { viewModel.finishWorkout() },
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Training beenden",
+                    icon = Icons.Default.CheckCircle,
+                    gradient = OrangeGradient
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Button zum Hinzufügen von Übungen (Gradient gecacht)
-        val addButtonGradient = remember {
-            Brush.horizontalGradient(listOf(VioletPrimary, VioletDark))
-        }
-        GradientButton(
-            onClick = { viewModel.showAddExerciseDialog() },
-            modifier = Modifier.fillMaxWidth(),
-            text = "Übung hinzufügen",
-            icon = Icons.Default.Add,
-            gradient = addButtonGradient
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
@@ -374,15 +384,6 @@ fun GradientBottomBar(viewModel: WorkoutViewModel) {
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider(color = Color(0xFF3A3A5A))
             Spacer(modifier = Modifier.height(12.dp))
-            
-            // Beenden Button
-            GradientButton(
-                onClick = { viewModel.finishWorkout() },
-                modifier = Modifier.fillMaxWidth(),
-                text = "Training beenden",
-                icon = Icons.Default.CheckCircle,
-                gradient = OrangeGradient
-            )
         }
     }
 }
