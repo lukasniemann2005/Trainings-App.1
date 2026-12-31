@@ -2522,7 +2522,7 @@ fun BodyCanvas(
         val waistY = chestY + h * 0.10f
         val waistW = h * 0.10f
         val hipY = waistY + h * 0.08f
-        val hipW = h * 0.14f
+        val hipW = h * 0.18f
         val kneeY = hipY + (h * 0.92f - hipY) * 0.48f
         val ankleY = h * 0.92f
         
@@ -2867,8 +2867,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val brustOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BRUST) outlineWidth * 2 else outlineWidth
     
     // Brustmuskeln: Unterhalb der Schultern, oberhalb der Bauchmuskeln
-    val pecW = chestW * 0.48f
-    val pecH = h * 0.08f
+    val pecW = chestW * 0.55f
+    val pecH = h * 0.10f
     val pecY = chestY - pecH * 0.05f
     
     // Linker Pec
@@ -2926,7 +2926,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val bauchOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BAUCH) outlineWidth * 2 else outlineWidth
     
     // 8-Pack: Jedes Segment als anatomisch geformter Pfad (nicht Rechteck)
-    val absW = waistW * 0.28f
+    val absW = waistW * 0.32f
     val gapX = w * 0.015f
     val segHeights = listOf(h * 0.032f, h * 0.03f, h * 0.028f, h * 0.026f)
     val gapY = h * 0.005f
@@ -2979,8 +2979,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val schulterOutlineWidth = if (selectedMuscleGroup == MuscleGroup.SCHULTERN) outlineWidth * 2 else outlineWidth
     
     // Deltoide: 3 Untersegmente (vorderer, mittlerer, hinterer Deltoid) als anatomische Pfade
-    val deltoidW = w * 0.06f
-    val deltoidH = h * 0.055f
+    val deltoidW = w * 0.07f
+    val deltoidH = h * 0.065f
     
     // Linker Deltoid (3 Segmente)
     val leftDeltoidCenterX = cx - shoulderW / 2 - deltoidW * 0.1f
@@ -3061,8 +3061,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val armOutlineWidth = if (selectedMuscleGroup == MuscleGroup.ARME) outlineWidth * 2 else outlineWidth
     
     // Bizeps: 2 Köpfe (langer + kurzer Kopf) als separate anatomische Pfade
-    val bicepW = armW * 0.55f
-    val bicepH = armLen * 0.32f
+    val bicepW = armW * 0.65f
+    val bicepH = armLen * 0.36f
     val bicepY = armTopY + armLen * 0.08f
     
     // Linker Arm - Langer Bizeps-Kopf (äußerer)
@@ -3118,8 +3118,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val quadOutlineWidth = if (selectedMuscleGroup == MuscleGroup.BEINE) outlineWidth * 2 else outlineWidth
     
     // Quadrizeps: 3 Untersegmente (Rectus femoris, Vastus lateralis, Vastus medialis)
-    val quadW = hipW * 0.28f
-    val quadH = (kneeY - hipY) * 0.55f
+    val quadW = hipW * 0.32f
+    val quadH = (kneeY - hipY) * 0.60f
     val quadY = hipY + (kneeY - hipY) * 0.12f
     
     // Linkes Bein (3 Segmente)
@@ -3197,8 +3197,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedFrontVi
     val calfOutlineAlpha = if (selectedMuscleGroup == MuscleGroup.WAENDE) 1.0f else 0.6f
     val calfOutlineWidth = if (selectedMuscleGroup == MuscleGroup.WAENDE) outlineWidth * 2 else outlineWidth
     
-    val calfW = hipW * 0.16f
-    val calfH = (ankleY - kneeY) * 0.32f
+    val calfW = hipW * 0.20f
+    val calfH = (ankleY - kneeY) * 0.36f
     val calfY = kneeY + (ankleY - kneeY) * 0.14f
     
     val leftCalf = androidx.compose.ui.graphics.Path().apply {
@@ -3565,7 +3565,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDetailedBackVie
     // Waden
     if (waden > 0 || selectedMuscleGroup == MuscleGroup.WAENDE) {
         val calfColor = getIntensityColor(waden).copy(alpha = if (selectedMuscleGroup == MuscleGroup.WAENDE) 1.0f else getMuscleAlpha(waden))
-        val calfW = hipW * 0.16f
+        val calfW = hipW * 0.20f
         val calfH = (ankleY - kneeY) * 0.3f
         val calfY = kneeY + (ankleY - kneeY) * 0.12f
         
