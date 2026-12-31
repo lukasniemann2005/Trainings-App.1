@@ -867,7 +867,8 @@ fun SetRow(
                         weight = newValue
                         newValue.toFloatOrNull()?.let { w ->
                             val newPR = w > set.weight && set.weight > 0
-                            onUpdate(w, reps.toIntOrNull() ?: 10, set.rpe)
+                            val currentReps = reps.toIntOrNull() ?: set.reps
+                            onUpdate(w, currentReps, set.rpe)
                             if (newPR) {
                                 haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                             }
@@ -901,7 +902,8 @@ fun SetRow(
                     if (newValue.all { it.isDigit() }) {
                         reps = newValue
                         newValue.toIntOrNull()?.let { r ->
-                            onUpdate(weight.toFloatOrNull() ?: 0f, r, set.rpe)
+                            val currentWeight = weight.toFloatOrNull() ?: set.weight
+                            onUpdate(currentWeight, r, set.rpe)
                         }
                     }
                 },
