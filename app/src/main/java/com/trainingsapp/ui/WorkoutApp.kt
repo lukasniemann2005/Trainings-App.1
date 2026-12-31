@@ -2243,6 +2243,136 @@ fun BodyHeatMap(
 }
 
 @Composable
+
+// === SVG PATH PARSER ===
+// Parst SVG Path Data Strings (M, L, C, Q, Z Befehle) und rendert sie auf dem Canvas
+
+data class SvgPath(val commands: List<SvgCommand>)
+
+sealed class SvgCommand {
+    data class MoveTo(val x: Float, val y: Float) : SvgCommand()
+    data class LineTo(val x: Float, val y: Float) : SvgCommand()
+    data class CubicTo(val x1: Float, val y1: Float, val x2: Float, val y2: Float, val x: Float, val y: Float) : SvgCommand()
+    data class QuadraticTo(val x1: Float, val y1: Float, val x: Float, val y: Float) : SvgCommand()
+    object Close : SvgCommand()
+}
+
+fun parseSvgPath(d: String, scaleX: Float = 1f, scaleY: Float = 1f, offsetX: Float = 0f, offsetY: Float = 0f): SvgPath {
+    val commands = mutableListOf<SvgCommand>()
+    val tokens = d.trim().split(Regex("\s+"))
+    var i = 0
+    
+    fun parseFloat(s: String): Float = s.toFloatOrNull() ?: 0f
+    
+    while (i < tokens.size) {
+        when (tokens[i]) {
+            "M", "m" -> {
+                if (i + 2 < tokens.size) {
+                    val x = parseFloat(tokens[i + 1]) * scaleX + offsetX
+                    val y = parseFloat(tokens[i + 2]) * scaleY + offsetY
+                    commands.add(SvgCommand.MoveTo(x, y))
+                    i += 3
+                } else i++
+            }
+            "L", "l" -> {
+                if (i + 2 < tokens.size) {
+                    val x = parseFloat(tokens[i + 1]) * scaleX + offsetX
+                    val y = parseFloat(tokens[i + 2]) * scaleY + offsetY
+                    commands.add(SvgCommand.LineTo(x, y))
+                    i += 3
+                } else i++
+            }
+            "C", "c" -> {
+                if (i + 6 < tokens.size) {
+                    val x1 = parseFloat(tokens[i + 1]) * scaleX + offsetX
+                    val y1 = parseFloat(tokens[i + 2]) * scaleY + offsetY
+                    val x2 = parseFloat(tokens[i + 3]) * scaleX + offsetX
+                    val y2 = parseFloat(tokens[i + 4]) * scaleY + offsetY
+                    val x = parseFloat(tokens[i + 5]) * scaleX + offsetX
+                    val y = parseFloat(tokens[i + 6]) * scaleY + offsetY
+                    commands.add(SvgCommand.CubicTo(x1, y1, x2, y2, x, y))
+                    i += 7
+                } else i++
+            }
+            "Q", "q" -> {
+                if (i + 4 < tokens.size) {
+                    val x1 = parseFloat(tokens[i + 1]) * scaleX + offsetX
+                    val y1 = parseFloat(tokens[i + 2]) * scaleY + offsetY
+                    val x = parseFloat(tokens[i + 3]) * scaleX + offsetX
+                    val y = parseFloat(tokens[i + 4]) * scaleY + offsetY
+                    commands.add(SvgCommand.QuadraticTo(x1, y1, x, y))
+                    i += 5
+                } else i++
+            }
+            "Z", "z" -> {
+                commands.add(SvgCommand.Close)
+                i++
+            }
+            else -> i++
+        }
+    }
+    return SvgPath(commands)
+}
+
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSvgPath(
+    path: SvgPath,
+    color: Color,
+    style: androidx.compose.ui.graphics.drawscope.Stroke? = null
+) {
+    val composePath = androidx.compose.ui.graphics.Path()
+    for (cmd in path.commands) {
+        when (cmd) {
+            is SvgCommand.MoveTo -> composePath.moveTo(cmd.x, cmd.y)
+            is SvgCommand.LineTo -> composePath.lineTo(cmd.x, cmd.y)
+            is SvgCommand.CubicTo -> composePath.cubicTo(cmd.x1, cmd.y1, cmd.x2, cmd.y2, cmd.x, cmd.y)
+            is SvgCommand.QuadraticTo -> composePath.quadraticTo(cmd.x1, cmd.y1, cmd.x, cmd.y)
+            SvgCommand.Close -> composePath.close()
+        }
+    }
+    if (style != null) {
+        drawPath(composePath, color, style = style)
+    } else {
+        drawPath(composePath, color)
+    }
+}
+
+// === MUSKEL SVG DATA ===
+// viewBox: 0 0 100 200 (normalisiert)
+// Jeder Muskel als SVG Path String
+
+object MuscleSvgData {
+    // BRUST - Pectoralis major (links + rechts)
+    val brustLinks = "M 48 60 C 40 55 30 55 25 62 C 20 70 22 80 30 85 C 38 90 45 88 48 82 Z"
+    val brustRechts = "M 52 60 C 60 55 70 55 75 62 C 80 70 78 80 70 85 C 62 90 55 88 52 82 Z"
+    
+    // BAUCH - Rectus abdominis (8 Segmente)
+    val bauchSeg1Links = "M 45 90 L 48 90 L 48 96 L 45 96 Z"
+    val bauchSeg1Rechts = "M 52 90 L 55 90 L 55 96 L 52 96 Z"
+    val bauchSeg2Links = "M 45 97 L 48 97 L 48 103 L 45 103 Z"
+    val bauchSeg2Rechts = "M 52 97 L 55 97 L 55 103 L 52 103 Z"
+    val bauchSeg3Links = "M 45 104 L 48 104 L 48 110 L 45 110 Z"
+    val bauchSeg3Rechts = "M 52 104 L 55 104 L 55 110 L 52 110 Z"
+    val bauchSeg4Links = "M 45 111 L 48 111 L 48 117 L 45 117 Z"
+    val bauchSeg4Rechts = "M 52 111 L 55 111 L 55 117 L 52 117 Z"
+    
+    // SCHULTERN - Deltoideus (links + rechts)
+    val schulterLinks = "M 20 55 C 15 50 10 55 12 62 C 14 68 20 70 25 65 Z"
+    val schulterRechts = "M 80 55 C 85 50 90 55 88 62 C 86 68 80 70 75 65 Z"
+    
+    // ARME - Bizeps (links + rechts)
+    val armLinks = "M 15 70 C 10 80 10 95 15 105 C 20 95 20 80 15 70 Z"
+    val armRechts = "M 85 70 C 90 80 90 95 85 105 C 80 95 80 80 85 70 Z"
+    
+    // BEINE - Quadrizeps (links + rechts)
+    val beinLinks = "M 40 120 C 35 135 35 155 40 170 C 45 155 45 135 40 120 Z"
+    val beinRechts = "M 60 120 C 65 135 65 155 60 170 C 55 155 55 135 60 120 Z"
+    
+    // WADEN - Gastrocnemius (links + rechts)
+    val wadeLinks = "M 38 172 C 35 180 35 190 38 195 C 41 190 41 180 38 172 Z"
+    val wadeRechts = "M 62 172 C 65 180 65 190 62 195 C 59 190 59 180 62 172 Z"
+}
+
+
 fun BodyCanvas(
     muscleStats: Map<MuscleGroup, Int>,
     isBackView: Boolean = false,
