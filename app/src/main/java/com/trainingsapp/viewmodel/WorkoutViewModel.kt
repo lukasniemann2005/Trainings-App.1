@@ -36,6 +36,9 @@ class WorkoutViewModel : ViewModel() {
     var customExercises by mutableStateOf<List<Exercise>>(emptyList())
         private set
     
+    // Map für O(1) Lookup der custom exercises (wird bei Änderung neu erstellt)
+    private var customExercisesMap by mutableStateOf<Map<String, Exercise>>(emptyMap())
+    
     // === CACHED WERTE ===
     private var cachedExercisesInSession by mutableStateOf<Map<String, Int>>(emptyMap())
     private var cachedLastWeights by mutableStateOf<Map<String, Float>>(emptyMap())
@@ -154,7 +157,7 @@ class WorkoutViewModel : ViewModel() {
     }
     
     fun getExercise(exerciseId: String): Exercise? {
-        return ExerciseLibrary.getExercise(exerciseId) ?: customExercises.find { it.id == exerciseId }
+        return ExerciseLibrary.getExercise(exerciseId) ?: customExercisesMap[exerciseId]
     }
     
     fun getLastWeight(exerciseId: String): Float = cachedLastWeights[exerciseId] ?: 0f
@@ -223,11 +226,14 @@ class WorkoutViewModel : ViewModel() {
     
     // === CUSTOM EXERCISES ===
     fun addCustomExercise(exercise: Exercise) {
-        customExercises = customExercises + exercise.copy(isCustom = true)
+        val updated = exercise.copy(isCustom = true)
+        customExercises = customExercises + updated
+        customExercisesMap = customExercisesMap + (updated.id to updated)
     }
     
     fun deleteCustomExercise(exerciseId: String) {
         customExercises = customExercises.filter { it.id != exerciseId }
+        customExercisesMap = customExercisesMap - exerciseId
     }
     
     fun getAllExercises(): List<Exercise> {
@@ -257,16 +263,15 @@ class WorkoutViewModel : ViewModel() {
     fun getCurrentStreak(): Int {
         if (workoutHistory.isEmpty()) return 0
         
-        val calendar = java.util.Calendar.getInstance()
-        val today = calendar.get(java.util.Calendar.DAY_OF_YEAR)
-        val todayYear = calendar.get(java.util.Calendar.YEAR)
+        val cal = java.util.Calendar.getInstance()
+        val today = cal.get(java.util.Calendar.DAY_OF_YEAR)
+        val todayYear = cal.get(java.util.Calendar.YEAR)
         
         // Letztes Trainingstag
         val lastWorkoutTimestamp = workoutHistory.maxOfOrNull { it.date } ?: return 0
-        val lastCal = java.util.Calendar.getInstance()
-        lastCal.timeInMillis = lastWorkoutTimestamp
-        val lastWorkoutDay = lastCal.get(java.util.Calendar.DAY_OF_YEAR)
-        val lastWorkoutYear = lastCal.get(java.util.Calendar.YEAR)
+        cal.timeInMillis = lastWorkoutTimestamp
+        val lastWorkoutDay = cal.get(java.util.Calendar.DAY_OF_YEAR)
+        val lastWorkoutYear = cal.get(java.util.Calendar.YEAR)
         
         // Streak ist 0 wenn letztes Training nicht heute oder gestern war
         val yesterday = if (today == 1) 365 else today - 1
@@ -276,7 +281,6 @@ class WorkoutViewModel : ViewModel() {
         if (!isTodayOrYesterday) return 0
         
         // Streak von letztem Trainingstag rückwärts zählen
-        val cal = java.util.Calendar.getInstance()
         val sortedDays = workoutHistory
             .map { session ->
                 cal.timeInMillis = session.date
@@ -331,7 +335,7 @@ class WorkoutViewModel : ViewModel() {
     
     // FIX: Liest historyIndex direkt statt veralteten Cache
     private fun createNewSet(exerciseId: String): WorkoutSet {
-        val setCount = currentSession.sets.count { it.exerciseId == exerciseId }
+        val setCount = cachedExercisesInSession[exerciseId] ?: 0
         val lastWeight = historyIndex[exerciseId]?.firstOrNull()?.weight ?: 0f
         return WorkoutSet(
             exerciseId = exerciseId,
