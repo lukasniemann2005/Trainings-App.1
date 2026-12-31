@@ -721,7 +721,7 @@ fun ExerciseCard(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                "${"%.0f".format(lastWeight)} kg",
+                                "${if (lastWeight % 1f == 0f) "%.0f".format(lastWeight) else "%.1f".format(lastWeight)} kg",
                                 fontSize = 11.sp,
                                 color = VioletLight,
                                 fontWeight = FontWeight.SemiBold
@@ -839,7 +839,9 @@ fun SetRow(
     onUpdateSetType: (SetType) -> Unit = {},
     onUpdateNote: (String) -> Unit = {}
 ) {
-    var weight by remember(set.id) { mutableStateOf(if (set.weight > 0) set.weight.toInt().toString() else "") }
+    var weight by remember(set.id) { mutableStateOf(if (set.weight > 0) {
+        if (set.weight % 1f == 0f) set.weight.toInt().toString() else "%.1f".format(set.weight)
+    } else "") }
     var reps by remember(set.id) { mutableStateOf(set.reps.toString()) }
     var showSetTypeMenu by remember(set.id) { mutableStateOf(false) }
     var showNoteField by remember(set.id) { mutableStateOf(set.note.isNotEmpty()) }
@@ -916,7 +918,7 @@ fun SetRow(
                 },
                 placeholder = { 
                     if (weight.isEmpty() && lastWeight > 0) {
-                        Text("${"%.0f".format(lastWeight)}", fontSize = 10.sp, color = DarkOnSurfaceVariant.copy(alpha = 0.5f))
+                        Text("${if (lastWeight % 1f == 0f) "%.0f".format(lastWeight) else "%.1f".format(lastWeight)}", fontSize = 10.sp, color = DarkOnSurfaceVariant.copy(alpha = 0.5f))
                     } else {
                         Text("kg", fontSize = 10.sp)
                     }
