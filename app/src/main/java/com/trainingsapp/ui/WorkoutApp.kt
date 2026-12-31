@@ -229,11 +229,9 @@ fun TrainingScreen(viewModel: WorkoutViewModel) {
                     EmptyStateCard()
                 }
             } else {
-                val filteredExerciseIds = remember(viewModel.exerciseIdList, selectedMuscleGroup) {
-                    viewModel.exerciseIdList.filter { exerciseId ->
-                        val exercise = viewModel.getExercise(exerciseId)
-                        selectedMuscleGroup == null || exercise?.muscleGroup == selectedMuscleGroup
-                    }
+                val filteredExerciseIds = viewModel.exerciseIdList.filter { exerciseId ->
+                    val exercise = viewModel.getExercise(exerciseId)
+                    selectedMuscleGroup == null || exercise?.muscleGroup == selectedMuscleGroup
                 }
                 items(filteredExerciseIds, key = { it }) { exerciseId ->
                     val exercise = viewModel.getExercise(exerciseId)
